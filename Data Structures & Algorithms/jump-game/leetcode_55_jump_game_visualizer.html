@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeetCode 55: Jump Game — Greedy Visualizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">55. Jump Game</h1>
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25">Medium</span>
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">Greedy O(n)</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Backwards Goal-Shifting Visualization</p>
+                </div>
+            </div>
+
+            <!-- Presets & Custom Input -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-medium text-slate-400 mr-1">Examples:</span>
+                <button id="preset-true" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition cursor-pointer">
+                    [2, 3, 1, 1, 4]
+                </button>
+                <button id="preset-false" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-400 border border-slate-700 transition cursor-pointer">
+                    [3, 2, 1, 0, 4]
+                </button>
+                <div class="flex items-center gap-1.5 ml-0 sm:ml-2">
+                    <input id="custom-input" type="text" placeholder="e.g. 2, 0, 1, 0, 1" aria-label="Custom array input"
+                        class="w-36 sm:w-44 px-3 py-1.5 text-xs font-mono rounded-lg bg-slate-900 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                    <button id="load-custom-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer shadow-sm">
+                        Load
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Inline Validation Toast -->
+        <div id="error-banner" class="hidden bg-rose-500/15 border-t border-rose-500/30 px-4 py-2 text-center text-xs text-rose-300 font-medium"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- Interactive Array & Arc Visualization Stage -->
+        <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Array &amp; Reach Visualization</h2>
+                    <span id="step-counter" class="px-2.5 py-0.5 text-xs font-mono rounded-full bg-slate-800 text-slate-300 border border-slate-700">Step 1 / 1</span>
+                </div>
+                <!-- Legend -->
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-sm bg-sky-500/30 border border-sky-400 inline-block"></span>
+                        <span>Current <code class="text-sky-300 font-mono">i</code></span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-sm bg-emerald-500/30 border border-emerald-400 inline-block"></span>
+                        <span>Target <code class="text-emerald-300 font-mono">goal</code></span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-0.5 bg-amber-400 inline-block"></span>
+                        <span>Max Reach (<code class="text-amber-300 font-mono">i + nums[i]</code>)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization Canvas Container -->
+            <div class="relative w-full overflow-x-auto pb-2">
+                <div id="viz-stage" class="relative min-w-[340px] mx-auto pt-24 pb-14 px-4 flex items-center justify-center">
+                    <!-- SVG Overlay for Jump Arcs & Reach Indicators -->
+                    <svg id="arc-svg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible"></svg>
+                    <!-- Array Cells Row -->
+                    <div id="array-container" class="relative z-10 flex items-center justify-center gap-3 sm:gap-5"></div>
+                </div>
+            </div>
+
+            <!-- Plain-English Step Explanation Banner -->
+            <div id="explanation-box" class="rounded-xl bg-slate-950/90 border border-slate-800 p-4 flex items-start gap-3.5 transition-all">
+                <div id="explanation-icon" class="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5 font-mono text-sm font-bold">
+                    i
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span id="step-phase" class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Initialization</span>
+                        <span id="result-badge" class="hidden px-2.5 py-0.5 text-xs font-mono font-bold rounded-md"></span>
+                    </div>
+                    <p id="explanation-text" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                        Loading visualization...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-800/80">
+                <div class="flex items-center gap-2">
+                    <button id="btn-reset" title="Reset to Step 1" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>Reset</span>
+                    </button>
+                    <button id="btn-prev" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span>Prev</span>
+                    </button>
+                    <button id="btn-play" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-600/20 transition flex items-center gap-1.5 cursor-pointer">
+                        <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                        <span id="play-label">Auto-Play</span>
+                    </button>
+                    <button id="btn-next" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                        <span>Next</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Speed Control -->
+                <div class="flex items-center gap-2.5">
+                    <label for="speed-slider" class="text-xs font-medium text-slate-400">Speed:</label>
+                    <input id="speed-slider" type="range" min="300" max="2000" step="100" value="1100" class="w-24 sm:w-32 accent-indigo-500 cursor-pointer">
+                    <span id="speed-label" class="text-xs font-mono text-slate-300 w-10">1.1s</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Grid: Synchronized Python Code & Live Variable State -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Synchronized Python Code Panel (7 cols) -->
+            <section class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                        <span class="ml-2 text-xs font-mono font-semibold text-slate-300">solution.py — Python3</span>
+                    </div>
+                    <span class="text-xs text-slate-500 font-mono">Time: O(n) | Space: O(1)</span>
+                </div>
+
+                <div class="p-4 sm:p-5 font-mono text-xs sm:text-sm overflow-x-auto leading-7 select-none">
+                    <!-- Line 1 -->
+                    <div id="code-line-1" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">1</span>
+                        <span><span class="text-rose-400">class</span> <span class="text-amber-300">Solution</span>:</span>
+                    </div>
+                    <!-- Line 2 -->
+                    <div id="code-line-2" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">2</span>
+                        <span class="pl-4"><span class="text-rose-400">def</span> <span class="text-sky-400">canJump</span>(self, nums: List[<span class="text-teal-300">int</span>]) -&gt; <span class="text-teal-300">bool</span>:</span>
+                    </div>
+                    <!-- Line 3 -->
+                    <div id="code-line-3" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">3</span>
+                        <span class="pl-8">goal = <span class="text-sky-300">len</span>(nums) - <span class="text-purple-400">1</span></span>
+                    </div>
+                    <!-- Line 4 -->
+                    <div id="code-line-4" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">4</span>
+                        <span>&nbsp;</span>
+                    </div>
+                    <!-- Line 5 -->
+                    <div id="code-line-5" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">5</span>
+                        <span class="pl-8"><span class="text-rose-400">for</span> i <span class="text-rose-400">in</span> <span class="text-sky-300">range</span>(<span class="text-sky-300">len</span>(nums) - <span class="text-purple-400">1</span>, -<span class="text-purple-400">1</span>, -<span class="text-purple-400">1</span>):</span>
+                    </div>
+                    <!-- Line 6 -->
+                    <div id="code-line-6" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">6</span>
+                        <span class="pl-12"><span class="text-rose-400">if</span> i + nums[i] &gt;= goal:</span>
+                    </div>
+                    <!-- Line 7 -->
+                    <div id="code-line-7" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">7</span>
+                        <span class="pl-16">goal = i</span>
+                    </div>
+                    <!-- Line 8 -->
+                    <div id="code-line-8" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">8</span>
+                        <span>&nbsp;</span>
+                    </div>
+                    <!-- Line 9 -->
+                    <div id="code-line-9" class="code-line flex items-center px-2 rounded-lg transition-colors duration-200">
+                        <span class="w-7 text-slate-600 select-none">9</span>
+                        <span class="pl-8"><span class="text-rose-400">return</span> <span class="text-purple-400">True</span> <span class="text-rose-400">if</span> goal == <span class="text-purple-400">0</span> <span class="text-rose-400">else</span> <span class="text-purple-400">False</span></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Variable Watch & Condition Evaluation Panel (5 cols) -->
+            <section class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
+                <div>
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3">Live Variable State</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- Variable i -->
+                        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+                            <div class="text-xs font-mono text-slate-400 mb-1">Pointer <span class="text-sky-400 font-semibold">i</span></div>
+                            <div id="var-i" class="text-xl font-mono font-bold text-sky-400">—</div>
+                        </div>
+
+                        <!-- Variable goal -->
+                        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+                            <div class="text-xs font-mono text-slate-400 mb-1">Target <span class="text-emerald-400 font-semibold">goal</span></div>
+                            <div id="var-goal" class="text-xl font-mono font-bold text-emerald-400">—</div>
+                        </div>
+
+                        <!-- Value nums[i] -->
+                        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+                            <div class="text-xs font-mono text-slate-400 mb-1">Jump Power <span class="text-slate-300 font-semibold">nums[i]</span></div>
+                            <div id="var-numsi" class="text-xl font-mono font-bold text-slate-200">—</div>
+                        </div>
+
+                        <!-- Expression i + nums[i] -->
+                        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+                            <div class="text-xs font-mono text-slate-400 mb-1">Max Reach <span class="text-amber-400 font-semibold">i + nums[i]</span></div>
+                            <div id="var-reach" class="text-xl font-mono font-bold text-amber-400">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Condition Check Box -->
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Condition Check</span>
+                        <span id="cond-badge" class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-slate-800 text-slate-400">Waiting</span>
+                    </div>
+                    <div id="cond-formula" class="font-mono text-sm sm:text-base text-slate-300">
+                        i + nums[i] &gt;= goal
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * LeetCode 55: Jump Game (Greedy Backwards Solution)
+         * Interactive Execution Trace & Visualizer
+         */
+
+        // State management
+        let nums = [2, 3, 1, 1, 4];
+        let steps = [];
+        let currentStepIndex = 0;
+        let autoPlayTimer = null;
+        let playSpeed = 1100;
+
+        // DOM Elements
+        const arrayContainer = document.getElementById('array-container');
+        const arcSvg = document.getElementById('arc-svg');
+        const vizStage = document.getElementById('viz-stage');
+        const stepCounter = document.getElementById('step-counter');
+        const stepPhase = document.getElementById('step-phase');
+        const explanationText = document.getElementById('explanation-text');
+        const explanationIcon = document.getElementById('explanation-icon');
+        const resultBadge = document.getElementById('result-badge');
+
+        const varI = document.getElementById('var-i');
+        const varGoal = document.getElementById('var-goal');
+        const varNumsI = document.getElementById('var-numsi');
+        const varReach = document.getElementById('var-reach');
+        const condBadge = document.getElementById('cond-badge');
+        const condFormula = document.getElementById('cond-formula');
+
+        const btnReset = document.getElementById('btn-reset');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnPlay = document.getElementById('btn-play');
+        const btnNext = document.getElementById('btn-next');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const playLabel = document.getElementById('play-label');
+        const speedSlider = document.getElementById('speed-slider');
+        const speedLabel = document.getElementById('speed-label');
+
+        const presetTrueBtn = document.getElementById('preset-true');
+        const presetFalseBtn = document.getElementById('preset-false');
+        const customInput = document.getElementById('custom-input');
+        const loadCustomBtn = document.getElementById('load-custom-btn');
+        const errorBanner = document.getElementById('error-banner');
+
+        /**
+         * Generates the complete step-by-step execution trace for a given nums array,
+         * matching every line of the NeetCode Python Greedy solution.
+         */
+        function generateExecutionSteps(arr) {
+            const trace = [];
+            const n = arr.length;
+            let goal = n - 1;
+
+            // Step 0: Line 3 -> goal = len(nums) - 1
+            trace.push({
+                line: 3,
+                phase: 'Initialization',
+                i: null,
+                goal: goal,
+                reach: null,
+                conditionResult: null,
+                goalShifted: false,
+                finalResult: null,
+                explanation: `Initialize goal = len(nums) - 1 = ${goal}. Our target is to reach index ${goal} (the end of the array).`
+            });
+
+            // Loop: for i in range(len(nums) - 1, -1, -1)
+            for (let i = n - 1; i >= 0; i--) {
+                const jumpVal = arr[i];
+                const reach = i + jumpVal;
+
+                // Step A: Line 5 -> Entering loop iteration with index i
+                trace.push({
+                    line: 5,
+                    phase: `Loop Iteration (i = ${i})`,
+                    i: i,
+                    goal: goal,
+                    reach: reach,
+                    conditionResult: null,
+                    goalShifted: false,
+                    finalResult: null,
+                    explanation: `Move pointer i to index ${i}, where nums[${i}] = ${jumpVal}.`
+                });
+
+                // Step B: Line 6 -> Checking if i + nums[i] >= goal
+                const canReachGoal = reach >= goal;
+                trace.push({
+                    line: 6,
+                    phase: 'Evaluating Reach',
+                    i: i,
+                    goal: goal,
+                    reach: reach,
+                    conditionResult: canReachGoal,
+                    goalShifted: false,
+                    finalResult: null,
+                    explanation: canReachGoal
+                        ? `Check if i + nums[i] >= goal: ${i} + ${jumpVal} = ${reach} >= ${goal} is True! From index ${i}, we can reach or pass the current goal (${goal}).`
+                        : `Check if i + nums[i] >= goal: ${i} + ${jumpVal} = ${reach} >= ${goal} is False. Index ${i} cannot reach the current goal (${goal}), so goal stays at ${goal}.`
+                });
+
+                // Step C: Line 7 -> If condition true, shift goal = i
+                if (canReachGoal) {
+                    const prevGoal = goal;
+                    goal = i;
+                    trace.push({
+                        line: 7,
+                        phase: 'Greedy Goal Shift',
+                        i: i,
+                        goal: goal,
+                        reach: reach,
+                        conditionResult: true,
+                        goalShifted: true,
+                        prevGoal: prevGoal,
+                        finalResult: null,
+                        explanation: `Update goal = i = ${i}. Since index ${i} can reach index ${prevGoal}, we only need to reach index ${i} now!`
+                    });
+                }
+            }
+
+            // Final Step: Line 9 -> return True if goal == 0 else False
+            const success = goal === 0;
+            trace.push({
+                line: 9,
+                phase: 'Return Result',
+                i: null,
+                goal: goal,
+                reach: null,
+                conditionResult: null,
+                goalShifted: false,
+                finalResult: success,
+                explanation: success
+                    ? `Loop finished with goal == 0! The goal was successfully shifted all the way back to the start. Return True.`
+                    : `Loop finished with goal == ${goal} (not 0). There is an impassable gap preventing index 0 from reaching the end. Return False.`
+            });
+
+            return trace;
+        }
+
+        /**
+         * Renders the array cells and updates all UI panels for the current step.
+         */
+        function renderStep() {
+            const step = steps[currentStepIndex];
+            if (!step) return;
+
+            // Update Step Counter & Phase
+            stepCounter.textContent = `Step ${currentStepIndex + 1} / ${steps.length}`;
+            stepPhase.textContent = step.phase;
+            explanationText.textContent = step.explanation;
+
+            // Result Badge
+            if (step.finalResult !== null) {
+                resultBadge.classList.remove('hidden');
+                if (step.finalResult) {
+                    resultBadge.textContent = 'Returns: True';
+                    resultBadge.className = 'px-2.5 py-0.5 text-xs font-mono font-bold rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                    explanationIcon.className = 'w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 font-mono text-sm font-bold';
+                    explanationIcon.textContent = '✓';
+                } else {
+                    resultBadge.textContent = 'Returns: False';
+                    resultBadge.className = 'px-2.5 py-0.5 text-xs font-mono font-bold rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                    explanationIcon.className = 'w-8 h-8 rounded-lg bg-rose-500/20 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 mt-0.5 font-mono text-sm font-bold';
+                    explanationIcon.textContent = '✕';
+                }
+            } else {
+                resultBadge.classList.add('hidden');
+                explanationIcon.className = 'w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5 font-mono text-sm font-bold';
+                explanationIcon.textContent = step.i !== null ? `i=${step.i}` : '→';
+            }
+
+            // Highlight Active Python Line
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('bg-indigo-500/25', 'border-l-2', 'border-indigo-400', 'text-white');
+            });
+            const activeLineEl = document.getElementById(`code-line-${step.line}`);
+            if (activeLineEl) {
+                activeLineEl.classList.add('bg-indigo-500/25', 'border-l-2', 'border-indigo-400', 'text-white');
+            }
+
+            // Update Variable Watch Panel
+            varI.textContent = step.i !== null ? step.i : 'Done';
+            varGoal.textContent = step.goal;
+            varNumsI.textContent = step.i !== null ? nums[step.i] : '—';
+            varReach.textContent = step.reach !== null ? step.reach : '—';
+
+            // Update Condition Evaluation Box
+            if (step.i !== null) {
+                const maxClamped = Math.min(step.reach, nums.length - 1);
+                const overflowNote = step.reach >= nums.length ? ` (clamped to ${maxClamped})` : '';
+                condFormula.innerHTML = `<span class="text-sky-400">${step.i}</span> + <span class="text-slate-200">${nums[step.i]}</span> = <span class="text-amber-400 font-bold">${step.reach}</span> &gt;= <span class="text-emerald-400 font-bold">${step.goal}</span><span class="text-xs text-slate-500">${overflowNote}</span>`;
+
+                if (step.conditionResult === true) {
+                    condBadge.textContent = 'True (Can Reach)';
+                    condBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                } else if (step.conditionResult === false) {
+                    condBadge.textContent = 'False (Too Short)';
+                    condBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                } else {
+                    condBadge.textContent = 'Ready to Check';
+                    condBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30';
+                }
+            } else if (step.finalResult !== null) {
+                condFormula.innerHTML = `goal == 0 &rarr; <span class="text-emerald-400 font-bold">${step.goal}</span> == 0`;
+                condBadge.textContent = step.finalResult ? 'True' : 'False';
+                condBadge.className = step.finalResult
+                    ? 'px-2 py-0.5 text-xs font-mono font-semibold rounded bg-emerald-500/20 text-emerald-300'
+                    : 'px-2 py-0.5 text-xs font-mono font-semibold rounded bg-rose-500/20 text-rose-300';
+            } else {
+                condFormula.textContent = 'goal = len(nums) - 1';
+                condBadge.textContent = 'Setup';
+                condBadge.className = 'px-2 py-0.5 text-xs font-mono font-semibold rounded bg-slate-800 text-slate-400';
+            }
+
+            // Build Array Cells
+            arrayContainer.innerHTML = '';
+            nums.forEach((val, idx) => {
+                const isCurrent = step.i === idx;
+                const isGoal = step.goal === idx;
+                const isGoalReachedZone = idx >= step.goal;
+                const isWithinReach = step.i !== null && idx > step.i && idx <= step.reach;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center relative';
+
+                // Top Pointer Badges (i and goal)
+                const topTagContainer = document.createElement('div');
+                topTagContainer.className = 'h-7 flex items-center justify-center gap-1 mb-1.5';
+
+                if (isCurrent) {
+                    const iTag = document.createElement('span');
+                    iTag.className = 'px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-sky-500 text-slate-950 shadow-md shadow-sky-500/30';
+                    iTag.textContent = 'i';
+                    topTagContainer.appendChild(iTag);
+                }
+
+                if (isGoal) {
+                    const gTag = document.createElement('span');
+                    gTag.className = `px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30 ${step.goalShifted ? 'animate-bounce' : ''}`;
+                    gTag.textContent = 'goal';
+                    topTagContainer.appendChild(gTag);
+                }
+
+                // Array Box
+                const box = document.createElement('div');
+                box.id = `cell-${idx}`;
+
+                let boxClasses = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center font-mono text-lg sm:text-xl font-bold border-2 transition-all duration-300 relative ';
+                if (isCurrent && isGoal) {
+                    boxClasses += 'bg-gradient-to-br from-sky-500/25 to-emerald-500/25 border-emerald-400 text-white shadow-lg shadow-emerald-500/20 scale-105';
+                } else if (isCurrent) {
+                    boxClasses += 'bg-sky-500/20 border-sky-400 text-sky-200 shadow-lg shadow-sky-500/20 scale-105';
+                } else if (isGoal) {
+                    boxClasses += 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-lg shadow-emerald-500/20';
+                } else if (isWithinReach) {
+                    boxClasses += 'bg-amber-500/15 border-amber-400/60 text-amber-200';
+                } else if (isGoalReachedZone) {
+                    boxClasses += 'bg-emerald-950/30 border-emerald-800/60 text-slate-300';
+                } else {
+                    boxClasses += 'bg-slate-800/80 border-slate-700 text-slate-300';
+                }
+
+                box.className = boxClasses;
+                box.textContent = val;
+
+                // Bottom Index Label
+                const idxLabel = document.createElement('span');
+                idxLabel.className = `mt-2 text-xs font-mono ${isCurrent ? 'text-sky-400 font-bold' : isGoal ? 'text-emerald-400 font-bold' : 'text-slate-500'}`;
+                idxLabel.textContent = `[${idx}]`;
+
+                wrapper.appendChild(topTagContainer);
+                wrapper.appendChild(box);
+                wrapper.appendChild(idxLabel);
+                arrayContainer.appendChild(wrapper);
+            });
+
+            // Update Button States
+            btnPrev.disabled = currentStepIndex === 0;
+            btnNext.disabled = currentStepIndex === steps.length - 1;
+
+            // Draw Jump Reach Arc after DOM layout settles
+            requestAnimationFrame(() => drawJumpArc(step));
+        }
+
+        /**
+         * Draws a smooth SVG arc from cell `i` to `min(i + nums[i], nums.length - 1)`
+         * showing visually whether the jump reaches or passes `goal`.
+         */
+        function drawJumpArc(step) {
+            arcSvg.innerHTML = '';
+
+            if (step.i === null || step.reach === null) return;
+
+            const startCell = document.getElementById(`cell-${step.i}`);
+            const targetIdx = Math.min(step.reach, nums.length - 1);
+            const endCell = document.getElementById(`cell-${targetIdx}`);
+
+            if (!startCell || !endCell) return;
+
+            const stageRect = vizStage.getBoundingClientRect();
+            const startRect = startCell.getBoundingClientRect();
+            const endRect = endCell.getBoundingClientRect();
+
+            const startX = startRect.left - stageRect.left + startRect.width / 2;
+            const startY = startRect.top - stageRect.top - 28; // above pointer tags
+
+            const endX = endRect.left - stageRect.left + endRect.width / 2;
+            const endY = endRect.top - stageRect.top - 28;
+
+            const canReachGoal = step.reach >= step.goal;
+            const strokeColor = step.conditionResult === null
+                ? '#38bdf8' // sky-400
+                : canReachGoal
+                    ? '#34d399' // emerald-400
+                    : '#fb7185'; // rose-400
+
+            // SVG Defs for Arrowhead
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+            marker.setAttribute('id', 'arrowhead');
+            marker.setAttribute('markerWidth', '8');
+            marker.setAttribute('markerHeight', '8');
+            marker.setAttribute('refX', '6');
+            marker.setAttribute('refY', '3');
+            marker.setAttribute('orient', 'auto');
+
+            const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            polygon.setAttribute('points', '0 0, 8 3, 0 6');
+            polygon.setAttribute('fill', strokeColor);
+            marker.appendChild(polygon);
+            defs.appendChild(marker);
+            arcSvg.appendChild(defs);
+
+            if (nums[step.i] === 0) {
+                // Zero jump indicator badge above current cell
+                const badgeBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                badgeBg.setAttribute('x', startX - 42);
+                badgeBg.setAttribute('y', startY - 34);
+                badgeBg.setAttribute('width', '84');
+                badgeBg.setAttribute('height', '22');
+                badgeBg.setAttribute('rx', '6');
+                badgeBg.setAttribute('fill', '#1e293b');
+                badgeBg.setAttribute('stroke', strokeColor);
+                badgeBg.setAttribute('stroke-width', '1.5');
+
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('x', startX);
+                label.setAttribute('y', startY - 19);
+                label.setAttribute('text-anchor', 'middle');
+                label.setAttribute('fill', strokeColor);
+                label.setAttribute('font-size', '11');
+                label.setAttribute('font-family', 'JetBrains Mono, monospace');
+                label.setAttribute('font-weight', '600');
+                label.textContent = '0 jump (stuck)';
+
+                arcSvg.appendChild(badgeBg);
+                arcSvg.appendChild(label);
+                return;
+            }
+
+            // Quadratic Bezier Arc
+            const midX = (startX + endX) / 2;
+            const distance = Math.abs(endX - startX);
+            const arcHeight = Math.min(58, Math.max(28, distance * 0.28));
+            const controlY = Math.min(startY, endY) - arcHeight;
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            const d = `M ${startX} ${startY} Q ${midX} ${controlY} ${endX} ${endY}`;
+            path.setAttribute('d', d);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', strokeColor);
+            path.setAttribute('stroke-width', '2.5');
+            path.setAttribute('stroke-dasharray', canReachGoal ? 'none' : '5,4');
+            path.setAttribute('marker-end', 'url(#arrowhead)');
+            arcSvg.appendChild(path);
+
+            // Arc Label Pill
+            const textStr = `reach: ${step.reach}`;
+            const pillWidth = 76;
+            const pillX = midX - pillWidth / 2;
+            const pillY = controlY - 6;
+
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', pillX);
+            rect.setAttribute('y', pillY);
+            rect.setAttribute('width', pillWidth);
+            rect.setAttribute('height', '20');
+            rect.setAttribute('rx', '6');
+            rect.setAttribute('fill', '#0f172a');
+            rect.setAttribute('stroke', strokeColor);
+            rect.setAttribute('stroke-width', '1.2');
+
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', midX);
+            text.setAttribute('y', pillY + 14);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('fill', strokeColor);
+            text.setAttribute('font-size', '11');
+            text.setAttribute('font-family', 'JetBrains Mono, monospace');
+            text.setAttribute('font-weight', '600');
+            text.textContent = textStr;
+
+            arcSvg.appendChild(rect);
+            arcSvg.appendChild(text);
+        }
+
+        /**
+         * Auto-Play Controls
+         */
+        function stopAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+            }
+            iconPlay.classList.remove('hidden');
+            iconPause.classList.add('hidden');
+            playLabel.textContent = 'Auto-Play';
+        }
+
+        function startAutoPlay() {
+            if (currentStepIndex >= steps.length - 1) {
+                currentStepIndex = 0;
+                renderStep();
+            }
+            iconPlay.classList.add('hidden');
+            iconPause.classList.remove('hidden');
+            playLabel.textContent = 'Pause';
+
+            autoPlayTimer = setInterval(() => {
+                if (currentStepIndex < steps.length - 1) {
+                    currentStepIndex++;
+                    renderStep();
+                } else {
+                    stopAutoPlay();
+                }
+            }, playSpeed);
+        }
+
+        function toggleAutoPlay() {
+            if (autoPlayTimer) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        }
+
+        /**
+         * Load a new nums array and reset visualization
+         */
+        function loadArray(newArr) {
+            stopAutoPlay();
+            errorBanner.classList.add('hidden');
+            nums = newArr;
+            steps = generateExecutionSteps(nums);
+            currentStepIndex = 0;
+            renderStep();
+        }
+
+        function showError(msg) {
+            errorBanner.textContent = msg;
+            errorBanner.classList.remove('hidden');
+        }
+
+        // Event Listeners
+        btnReset.addEventListener('click', () => {
+            stopAutoPlay();
+            currentStepIndex = 0;
+            renderStep();
+        });
+
+        btnPrev.addEventListener('click', () => {
+            stopAutoPlay();
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                renderStep();
+            }
+        });
+
+        btnNext.addEventListener('click', () => {
+            stopAutoPlay();
+            if (currentStepIndex < steps.length - 1) {
+                currentStepIndex++;
+                renderStep();
+            }
+        });
+
+        btnPlay.addEventListener('click', toggleAutoPlay);
+
+        speedSlider.addEventListener('input', (e) => {
+            playSpeed = Number(e.target.value);
+            speedLabel.textContent = `${(playSpeed / 1000).toFixed(1)}s`;
+            if (autoPlayTimer) {
+                stopAutoPlay();
+                startAutoPlay();
+            }
+        });
+
+        presetTrueBtn.addEventListener('click', () => {
+            customInput.value = '2, 3, 1, 1, 4';
+            loadArray([2, 3, 1, 1, 4]);
+        });
+
+        presetFalseBtn.addEventListener('click', () => {
+            customInput.value = '3, 2, 1, 0, 4';
+            loadArray([3, 2, 1, 0, 4]);
+        });
+
+        loadCustomBtn.addEventListener('click', () => {
+            const raw = customInput.value.replace(/[\[\]]/g, '').trim();
+            if (!raw) {
+                showError('Please enter comma-separated non-negative integers (e.g., 2, 3, 1, 1, 4).');
+                return;
+            }
+            const parsed = raw.split(',').map(s => s.trim()).filter(s => s !== '').map(Number);
+            if (parsed.length === 0 || parsed.length > 12) {
+                showError('Please enter between 1 and 12 numbers so the visualization fits cleanly.');
+                return;
+            }
+            if (parsed.some(n => !Number.isInteger(n) || n < 0 || n > 20)) {
+                showError('All values must be non-negative integers between 0 and 20.');
+                return;
+            }
+            loadArray(parsed);
+        });
+
+        customInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') loadCustomBtn.click();
+        });
+
+        // Keyboard shortcuts for Next / Previous step
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement === customInput) return;
+            if (e.key === 'ArrowRight') btnNext.click();
+            if (e.key === 'ArrowLeft') btnPrev.click();
+            if (e.key === ' ') {
+                e.preventDefault();
+                toggleAutoPlay();
+            }
+        });
+
+        // Redraw SVG arc on window resize
+        window.addEventListener('resize', () => {
+            if (steps[currentStepIndex]) {
+                drawJumpArc(steps[currentStepIndex]);
+            }
+        });
+
+        // Initialize on load
+        window.onload = function () {
+            customInput.value = '2, 3, 1, 1, 4';
+            loadArray([2, 3, 1, 1, 4]);
+        };
+    </script>
+</body>
+</html>
