@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode 67: Add Binary — Interactive Algorithm Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for dark developer theme */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Smooth cell & pointer transitions */
+    .bit-cell {
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 font-sans min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Top Navigation Header -->
+  <header class="border-b border-slate-800/80 bg-[#111625]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 font-mono font-bold text-slate-950 text-sm">
+          67
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Add Binary</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Easy
+            </span>
+            <span class="hidden sm:inline-block text-xs text-slate-400 font-mono">NeetCode Python Solution</span>
+          </div>
+          <p class="text-xs text-slate-400">Reverse strings, iterate bit-by-bit with carry, and prepend remainder bits</p>
+        </div>
+      </div>
+
+      <!-- Preset Examples -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-xs text-slate-400 mr-1 hidden md:inline">Presets:</span>
+        <button onclick="loadPreset('1010', '1011')" class="preset-btn px-2.5 py-1.5 text-xs font-mono rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+          1010 + 1011
+        </button>
+        <button onclick="loadPreset('11', '1')" class="preset-btn px-2.5 py-1.5 text-xs font-mono rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+          11 + 1
+        </button>
+        <button onclick="loadPreset('1111', '111')" class="preset-btn px-2.5 py-1.5 text-xs font-mono rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+          1111 + 111
+        </button>
+        <button onclick="loadPreset('10010', '101')" class="preset-btn px-2.5 py-1.5 text-xs font-mono rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+          10010 + 101
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+
+    <!-- Input & Playback Control Bar -->
+    <section class="bg-[#111625] border border-slate-800 rounded-2xl p-4 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        
+        <!-- Binary Inputs -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 focus-within:border-indigo-500 transition">
+            <label for="inputA" class="text-xs font-mono font-semibold text-sky-400">a =</label>
+            <input
+              id="inputA"
+              type="text"
+              value="1010"
+              maxlength="14"
+              placeholder="e.g. 1010"
+              class="bg-transparent font-mono text-sm text-white w-28 sm:w-32 focus:outline-none tracking-wider"
+            />
+          </div>
+
+          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 focus-within:border-indigo-500 transition">
+            <label for="inputB" class="text-xs font-mono font-semibold text-purple-400">b =</label>
+            <input
+              id="inputB"
+              type="text"
+              value="1011"
+              maxlength="14"
+              placeholder="e.g. 1011"
+              class="bg-transparent font-mono text-sm text-white w-28 sm:w-32 focus:outline-none tracking-wider"
+            />
+          </div>
+
+          <button
+            id="applyBtn"
+            onclick="applyInputs()"
+            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-xs font-semibold text-white shadow-md shadow-indigo-600/20 transition cursor-pointer"
+          >
+            Visualize
+          </button>
+
+          <!-- Validation Toast Inline -->
+          <span id="errorMsg" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 px-2.5 py-1 rounded-lg">
+            Only binary digits (0 and 1) are allowed!
+          </span>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 gap-1">
+            <button
+              id="btnReset"
+              onclick="resetVisualizer()"
+              title="Reset to Start"
+              class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+
+            <button
+              id="btnPrev"
+              onclick="prevStep()"
+              title="Previous Step (Left Arrow)"
+              class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <button
+              id="btnPlay"
+              onclick="togglePlay()"
+              class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+            >
+              <svg id="playIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+              </svg>
+              <span id="playLabel">Play</span>
+            </button>
+
+            <button
+              id="btnNext"
+              onclick="nextStep()"
+              title="Next Step (Right Arrow)"
+              class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Speed Control -->
+          <div class="flex items-center gap-2 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-1.5">
+            <span class="text-[11px] text-slate-400 font-medium">Speed</span>
+            <input
+              id="speedSlider"
+              type="range"
+              min="250"
+              max="1800"
+              step="50"
+              value="950"
+              class="w-20 accent-indigo-500 cursor-pointer"
+            />
+            <span id="speedText" class="text-[11px] font-mono text-slate-300 w-9 text-right">1.0x</span>
+          </div>
+
+          <!-- Step Counter Badge -->
+          <div class="text-xs font-mono bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl text-slate-300">
+            Step <span id="stepCounter" class="text-white font-bold">0</span>/<span id="totalSteps">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column (7 cols): Interactive Visual Stage -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- Step Explanation Banner -->
+        <div class="bg-gradient-to-r from-indigo-950/60 via-[#111625] to-[#111625] border border-indigo-500/30 rounded-2xl p-4 shadow-lg">
+          <div class="flex items-start gap-3">
+            <div id="stepBadge" class="mt-0.5 px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-mono text-xs font-bold shrink-0">
+              INIT
+            </div>
+            <div class="flex-1 min-w-0">
+              <h2 id="stepTitle" class="text-sm sm:text-base font-semibold text-white">Initialize variables</h2>
+              <p id="stepDesc" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                Start with an empty result string <code class="font-mono text-amber-300">res = ""</code> and <code class="font-mono text-emerald-300">carry = 0</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Array Alignment & Carry Adder Card -->
+        <div class="bg-[#111625] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-6">
+
+          <!-- Original vs Reversed Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Bit-by-Bit Addition Stage (<code class="font-mono lowercase text-indigo-300">a[::-1]</code> & <code class="font-mono lowercase text-indigo-300">b[::-1]</code>)
+              </h3>
+            </div>
+            <div id="reverseStatusBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+              Original order
+            </div>
+          </div>
+
+          <!-- Aligned Bit Arrays Grid -->
+          <div class="overflow-x-auto pb-2">
+            <div id="bitGridContainer" class="min-w-max mx-auto flex flex-col gap-2.5 select-none">
+              <!-- Dynamically rendered rows: Index Pointer i, Carry Row, String A Row, String B Row, Sum Bit Row -->
+            </div>
+          </div>
+
+          <!-- Live ALU / Adder Calculation Card -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+            <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 mb-3 flex items-center justify-between">
+              <span>Current Iteration Arithmetic</span>
+              <span id="decimalVerify" class="font-mono text-slate-400 normal-case"></span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-center text-center font-mono">
+              <!-- digitA -->
+              <div class="bg-[#111625] border border-sky-500/25 rounded-xl p-2.5">
+                <div class="text-[11px] text-sky-400 mb-1">digitA</div>
+                <div id="calcDigitA" class="text-lg font-bold text-white">-</div>
+                <div id="calcDigitASub" class="text-[10px] text-slate-500 mt-0.5 truncate">a[i]</div>
+              </div>
+
+              <!-- digitB -->
+              <div class="bg-[#111625] border border-purple-500/25 rounded-xl p-2.5">
+                <div class="text-[11px] text-purple-400 mb-1">digitB</div>
+                <div id="calcDigitB" class="text-lg font-bold text-white">-</div>
+                <div id="calcDigitBSub" class="text-[10px] text-slate-500 mt-0.5 truncate">b[i]</div>
+              </div>
+
+              <!-- incoming carry -->
+              <div class="bg-[#111625] border border-amber-500/25 rounded-xl p-2.5">
+                <div class="text-[11px] text-amber-400 mb-1">carry (in)</div>
+                <div id="calcCarryIn" class="text-lg font-bold text-amber-300">0</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">prev carry</div>
+              </div>
+
+              <!-- total -->
+              <div class="bg-[#111625] border border-indigo-500/35 rounded-xl p-2.5">
+                <div class="text-[11px] text-indigo-300 mb-1">total</div>
+                <div id="calcTotal" class="text-lg font-bold text-indigo-200">-</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">A + B + carry</div>
+              </div>
+
+              <!-- char & new carry -->
+              <div class="col-span-2 sm:col-span-1 bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-2.5">
+                <div class="text-[11px] text-emerald-400 mb-1">char | carry</div>
+                <div class="text-lg font-bold flex items-center justify-center gap-2">
+                  <span id="calcChar" class="text-emerald-300">-</span>
+                  <span class="text-slate-600 text-sm">|</span>
+                  <span id="calcCarryOut" class="text-amber-300">-</span>
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">% 2 &nbsp;|&nbsp; // 2</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result String Builder (res = char + res) -->
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-slate-300 flex items-center gap-2">
+                <span>Result String</span>
+                <code class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">res = char + res</code>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">New bits are prepended to the left (Most Significant Bit side)</p>
+            </div>
+
+            <div id="resBoxes" class="flex items-center gap-1.5 flex-wrap font-mono">
+              <span class="text-xs text-slate-500 italic">"" (empty)</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right Column (5 cols): Synchronized Python Code & Variable Inspector -->
+      <div class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- Python Code Panel (Exact NeetCode Code from Screenshot) -->
+        <div class="bg-[#111625] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+          <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              </div>
+              <span class="text-xs font-mono text-slate-300 ml-1">solution.py — Python3</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-500">O(max(N, M))</span>
+          </div>
+
+          <div id="codeContainer" class="py-3 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto">
+            <!-- Lines 1 to 20 matching screenshot verbatim -->
+            <div data-line="1" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">1</span>
+              <span><span class="text-rose-400">class</span> <span class="text-amber-300">Solution</span>:</span>
+            </div>
+            <div data-line="2" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">2</span>
+              <span class="pl-4"><span class="text-rose-400">def</span> <span class="text-sky-400">addBinary</span>(<span class="text-orange-300">self</span>, a: <span class="text-sky-300">str</span>, b: <span class="text-sky-300">str</span>) -> <span class="text-sky-300">str</span>:</span>
+            </div>
+            <div data-line="3" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">3</span>
+              <span class="pl-8">res = <span class="text-emerald-300">""</span></span>
+            </div>
+            <div data-line="4" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">4</span>
+              <span class="pl-8">carry = <span class="text-purple-400">0</span></span>
+            </div>
+            <div data-line="5" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">5</span>
+              <span class="pl-8"></span>
+            </div>
+            <div data-line="6" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">6</span>
+              <span class="pl-8">a, b = a[::<span class="text-purple-400">-1</span>], b[::<span class="text-purple-400">-1</span>]</span>
+            </div>
+            <div data-line="7" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">7</span>
+              <span class="pl-8"></span>
+            </div>
+            <div data-line="8" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">8</span>
+              <span class="pl-8"></span>
+            </div>
+            <div data-line="9" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">9</span>
+              <span class="pl-8"><span class="text-rose-400">for</span> i <span class="text-rose-400">in</span> <span class="text-sky-400">range</span>(<span class="text-sky-400">max</span>(<span class="text-sky-400">len</span>(a), <span class="text-sky-400">len</span>(b))):</span>
+            </div>
+            <div data-line="10" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">10</span>
+              <span class="pl-12">digitA = <span class="text-sky-400">ord</span>(a[i]) - <span class="text-sky-400">ord</span>(<span class="text-emerald-300">"0"</span>) <span class="text-rose-400">if</span> i &lt; <span class="text-sky-400">len</span>(a) <span class="text-rose-400">else</span> <span class="text-purple-400">0</span></span>
+            </div>
+            <div data-line="11" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">11</span>
+              <span class="pl-12">digitB = <span class="text-sky-400">ord</span>(b[i]) - <span class="text-sky-400">ord</span>(<span class="text-emerald-300">"0"</span>) <span class="text-rose-400">if</span> i &lt; <span class="text-sky-400">len</span>(b) <span class="text-rose-400">else</span> <span class="text-purple-400">0</span></span>
+            </div>
+            <div data-line="12" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">12</span>
+              <span class="pl-12"></span>
+            </div>
+            <div data-line="13" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">13</span>
+              <span class="pl-12">total = digitA + digitB + carry</span>
+            </div>
+            <div data-line="14" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">14</span>
+              <span class="pl-12">char = <span class="text-sky-400">str</span>(total % <span class="text-purple-400">2</span>)</span>
+            </div>
+            <div data-line="15" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">15</span>
+              <span class="pl-12">res = char + res</span>
+            </div>
+            <div data-line="16" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">16</span>
+              <span class="pl-12">carry = total // <span class="text-purple-400">2</span></span>
+            </div>
+            <div data-line="17" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">17</span>
+              <span class="pl-8"></span>
+            </div>
+            <div data-line="18" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">18</span>
+              <span class="pl-8"><span class="text-rose-400">if</span> carry:</span>
+            </div>
+            <div data-line="19" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">19</span>
+              <span class="pl-12">res = <span class="text-emerald-300">"1"</span> + res</span>
+            </div>
+            <div data-line="20" class="code-line px-4 border-l-2 border-transparent flex">
+              <span class="w-7 text-slate-600 select-none shrink-0">20</span>
+              <span class="pl-8"><span class="text-rose-400">return</span> res</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Variable State Inspector -->
+        <div class="bg-[#111625] border border-slate-800 rounded-2xl p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Live Variable State</h3>
+            <span class="text-[11px] text-slate-500 font-mono">Scope: addBinary</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-slate-400">i</span>
+              <span id="varI" class="text-indigo-400 font-bold">None</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-slate-400">digitA</span>
+              <span id="varDigitA" class="text-sky-400 font-bold">None</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-slate-400">digitB</span>
+              <span id="varDigitB" class="text-purple-400 font-bold">None</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-slate-400">carry</span>
+              <span id="varCarry" class="text-amber-400 font-bold">0</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-slate-400">total</span>
+              <span id="varTotal" class="text-indigo-300 font-bold">None</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-slate-400">char</span>
+              <span id="varChar" class="text-emerald-400 font-bold">None</span>
+            </div>
+          </div>
+
+          <div class="mt-2.5 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between font-mono text-xs">
+            <span class="text-slate-400">res</span>
+            <span id="varRes" class="text-emerald-300 font-bold tracking-wider">""</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // State Management
+    let rawA = "1010";
+    let rawB = "1011";
+    let steps = [];
+    let currentStepIndex = 0;
+    let isPlaying = false;
+    let playTimer = null;
+
+    // Generate complete deterministic execution trace matching exact Python lines
+    function buildExecutionTrace(strA, strB) {
+      const trace = [];
+      const maxLen = Math.max(strA.length, strB.length);
+      const revA = strA.split("").reverse().join("");
+      const revB = strB.split("").reverse().join("");
+
+      // Step 0: Lines 3 & 4 - Initialize res = "" and carry = 0
+      trace.push({
+        lines: [3, 4],
+        badge: "INIT",
+        title: "Initialize res and carry",
+        desc: `Set <code class="font-mono text-emerald-300">res = ""</code> to accumulate our binary result and <code class="font-mono text-amber-300">carry = 0</code>.`,
+        isReversed: false,
+        dispA: strA,
+        dispB: strB,
+        i: null,
+        digitA: null,
+        digitB: null,
+        carryIn: 0,
+        carry: 0,
+        total: null,
+        char: null,
+        res: "",
+        carriesPerIndex: Array(maxLen).fill(null),
+        sumBitsPerIndex: Array(maxLen).fill(null),
+        highlightNewestRes: false,
+        extraCarryBit: false,
+        done: false
+      });
+
+      // Step 1: Line 6 - Reverse both strings
+      trace.push({
+        lines: [6],
+        badge: "REVERSE",
+        title: "Reverse both strings: a[::-1], b[::-1]",
+        desc: `Binary addition starts from the least significant bit (rightmost). Reversing <code class="font-mono text-sky-300">"${strA}" → "${revA}"</code> and <code class="font-mono text-purple-300">"${strB}" → "${revB}"</code> lets us loop cleanly from <code class="font-mono text-indigo-300">i = 0</code> to <code class="font-mono text-indigo-300">${maxLen - 1}</code>.`,
+        isReversed: true,
+        dispA: revA,
+        dispB: revB,
+        i: null,
+        digitA: null,
+        digitB: null,
+        carryIn: 0,
+        carry: 0,
+        total: null,
+        char: null,
+        res: "",
+        carriesPerIndex: Array(maxLen).fill(null),
+        sumBitsPerIndex: Array(maxLen).fill(null),
+        highlightNewestRes: false,
+        extraCarryBit: false,
+        done: false
+      });
+
+      let res = "";
+      let carry = 0;
+      const carriesHistory = Array(maxLen).fill(null);
+      const sumBitsHistory = Array(maxLen).fill(null);
+
+      // Loop for i in range(max(len(a), len(b)))
+      for (let i = 0; i < maxLen; i++) {
+        const carryBefore = carry;
+        carriesHistory[i] = carryBefore;
+
+        const inBoundsA = i < revA.length;
+        const inBoundsB = i < revB.length;
+        const digitA = inBoundsA ? revA.charCodeAt(i) - "0".charCodeAt(0) : 0;
+        const digitB = inBoundsB ? revB.charCodeAt(i) - "0".charCodeAt(0) : 0;
+
+        // Sub-step A: Lines 9, 10, 11 - Extract digitA and digitB
+        trace.push({
+          lines: [9, 10, 11],
+          badge: `i = ${i}`,
+          title: `Extract digits at index i = ${i}`,
+          desc: `${inBoundsA ? `a[${i}] = "${revA[i]}" → digitA = ${digitA}` : `i >= len(a), so digitA defaults to 0`}. ${inBoundsB ? `b[${i}] = "${revB[i]}" → digitB = ${digitB}` : `i >= len(b), so digitB defaults to 0`}.`,
+          isReversed: true,
+          dispA: revA,
+          dispB: revB,
+          i: i,
+          digitA: digitA,
+          digitB: digitB,
+          carryIn: carryBefore,
+          carry: carryBefore,
+          total: null,
+          char: null,
+          res: res,
+          carriesPerIndex: [...carriesHistory],
+          sumBitsPerIndex: [...sumBitsHistory],
+          highlightNewestRes: false,
+          extraCarryBit: false,
+          done: false
+        });
+
+        // Sub-step B: Lines 13, 14, 15, 16 - Compute total, char, prepend res, update carry
+        const total = digitA + digitB + carryBefore;
+        const char = String(total % 2);
+        res = char + res;
+        carry = Math.floor(total / 2);
+        sumBitsHistory[i] = char;
+
+        trace.push({
+          lines: [13, 14, 15, 16],
+          badge: `i = ${i}`,
+          title: `Compute sum bit & next carry (total = ${total})`,
+          desc: `<code class="font-mono text-indigo-300">total = ${digitA} + ${digitB} + ${carryBefore} = ${total}</code>. Bit to write is <code class="font-mono text-emerald-300">${total} % 2 = "${char}"</code> (prepended to <code class="font-mono text-emerald-300">res → "${res}"</code>), and new <code class="font-mono text-amber-300">carry = ${total} // 2 = ${carry}</code>.`,
+          isReversed: true,
+          dispA: revA,
+          dispB: revB,
+          i: i,
+          digitA: digitA,
+          digitB: digitB,
+          carryIn: carryBefore,
+          carry: carry,
+          total: total,
+          char: char,
+          res: res,
+          carriesPerIndex: [...carriesHistory],
+          sumBitsPerIndex: [...sumBitsHistory],
+          highlightNewestRes: true,
+          extraCarryBit: false,
+          done: false
+        });
+      }
+
+      // Final Step: Line 18 (and 19 if carry == 1)
+      if (carry) {
+        res = "1" + res;
+        trace.push({
+          lines: [18, 19],
+          badge: "CARRY",
+          title: `Leftover carry = 1! Prepend "1" to res`,
+          desc: `The loop finished with <code class="font-mono text-amber-300">carry = 1</code>, so <code class="font-mono text-rose-300">if carry:</code> triggers and prepends <code class="font-mono text-emerald-300">"1"</code> to form <code class="font-mono text-emerald-300">res = "${res}"</code>.`,
+          isReversed: true,
+          dispA: revA,
+          dispB: revB,
+          i: maxLen,
+          digitA: null,
+          digitB: null,
+          carryIn: 1,
+          carry: 1,
+          total: null,
+          char: "1",
+          res: res,
+          carriesPerIndex: [...carriesHistory],
+          sumBitsPerIndex: [...sumBitsHistory],
+          highlightNewestRes: true,
+          extraCarryBit: true,
+          done: false
+        });
+      } else {
+        trace.push({
+          lines: [18],
+          badge: "CHECK",
+          title: "Check leftover carry (carry == 0)",
+          desc: `Loop completed with <code class="font-mono text-slate-300">carry = 0</code>, so no extra leading <code class="font-mono text-emerald-300">"1"</code> is needed.`,
+          isReversed: true,
+          dispA: revA,
+          dispB: revB,
+          i: maxLen,
+          digitA: null,
+          digitB: null,
+          carryIn: 0,
+          carry: 0,
+          total: null,
+          char: null,
+          res: res,
+          carriesPerIndex: [...carriesHistory],
+          sumBitsPerIndex: [...sumBitsHistory],
+          highlightNewestRes: false,
+          extraCarryBit: false,
+          done: false
+        });
+      }
+
+      // Return step: Line 20
+      const decA = parseInt(strA, 2);
+      const decB = parseInt(strB, 2);
+      const decRes = parseInt(res, 2);
+      trace.push({
+        lines: [20],
+        badge: "RETURN",
+        title: `Return final binary sum: "${res}"`,
+        desc: `Done! <code class="font-mono text-sky-300">${strA}</code> (${decA}) + <code class="font-mono text-purple-300">${strB}</code> (${decB}) = <code class="font-mono text-emerald-300">${res}</code> (${decRes}).`,
+        isReversed: true,
+        dispA: revA,
+        dispB: revB,
+        i: null,
+        digitA: null,
+        digitB: null,
+        carryIn: carry,
+        carry: carry,
+        total: null,
+        char: null,
+        res: res,
+        carriesPerIndex: [...carriesHistory],
+        sumBitsPerIndex: [...sumBitsHistory],
+        highlightNewestRes: false,
+        extraCarryBit: carry === 1,
+        done: true
+      });
+
+      return trace;
+    }
+
+    // Render current step onto the DOM
+    function renderStep() {
+      const s = steps[currentStepIndex];
+      if (!s) return;
+
+      // Update Step Counters & Buttons
+      document.getElementById("stepCounter").textContent = currentStepIndex;
+      document.getElementById("totalSteps").textContent = steps.length - 1;
+      document.getElementById("btnPrev").disabled = currentStepIndex === 0;
+      document.getElementById("btnNext").disabled = currentStepIndex === steps.length - 1;
+
+      // Update Step Banner
+      const badge = document.getElementById("stepBadge");
+      badge.textContent = s.badge;
+      badge.className = s.done
+        ? "mt-0.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-xs font-bold shrink-0"
+        : "mt-0.5 px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-mono text-xs font-bold shrink-0";
+
+      document.getElementById("stepTitle").textContent = s.title;
+      document.getElementById("stepDesc").innerHTML = s.desc;
+
+      // Update Reverse Status Pill
+      const revBadge = document.getElementById("reverseStatusBadge");
+      if (s.isReversed) {
+        revBadge.textContent = "Reversed (LSB at index 0)";
+        revBadge.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30";
+      } else {
+        revBadge.textContent = "Original order (MSB at index 0)";
+        revBadge.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700";
+      }
+
+      // Highlight Active Python Code Lines
+      document.querySelectorAll(".code-line").forEach((el) => {
+        const lineNum = Number(el.getAttribute("data-line"));
+        if (s.lines.includes(lineNum)) {
+          el.classList.add("bg-amber-500/15", "border-amber-400");
+          el.classList.remove("border-transparent");
+        } else {
+          el.classList.remove("bg-amber-500/15", "border-amber-400");
+          el.classList.add("border-transparent");
+        }
+      });
+
+      // Render Bit Alignment Grid
+      renderBitGrid(s);
+
+      // Update ALU Arithmetic Boxes
+      document.getElementById("calcDigitA").textContent = s.digitA !== null ? s.digitA : "-";
+      document.getElementById("calcDigitASub").textContent =
+        s.i !== null && s.i < rawA.length
+          ? `a[${s.i}] = "${s.dispA[s.i]}"`
+          : s.i !== null
+          ? "out of bounds → 0"
+          : "a[i]";
+
+      document.getElementById("calcDigitB").textContent = s.digitB !== null ? s.digitB : "-";
+      document.getElementById("calcDigitBSub").textContent =
+        s.i !== null && s.i < rawB.length
+          ? `b[${s.i}] = "${s.dispB[s.i]}"`
+          : s.i !== null
+          ? "out of bounds → 0"
+          : "b[i]";
+
+      document.getElementById("calcCarryIn").textContent = s.carryIn !== null ? s.carryIn : "0";
+      document.getElementById("calcTotal").textContent = s.total !== null ? s.total : "-";
+      document.getElementById("calcChar").textContent = s.char !== null ? `"${s.char}"` : "-";
+      document.getElementById("calcCarryOut").textContent = s.carry !== null ? s.carry : "-";
+
+      const decA = parseInt(rawA, 2);
+      const decB = parseInt(rawB, 2);
+      document.getElementById("decimalVerify").textContent = `${decA} + ${decB} = ${decA + decB}`;
+
+      // Render Result Boxes (res)
+      const resContainer = document.getElementById("resBoxes");
+      if (s.res.length === 0) {
+        resContainer.innerHTML = `<span class="text-xs text-slate-500 italic">"" (empty)</span>`;
+      } else {
+        resContainer.innerHTML = s.res
+          .split("")
+          .map((bit, idx) => {
+            const isNewest = idx === 0 && s.highlightNewestRes;
+            const isExtraCarry = idx === 0 && s.extraCarryBit;
+            const baseStyle = isExtraCarry
+              ? "bg-amber-500/20 border-amber-400 text-amber-200 ring-2 ring-amber-400/30 animate-pop"
+              : isNewest
+              ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 ring-2 ring-emerald-400/30 animate-pop"
+              : "bg-slate-800 border-slate-700 text-slate-200";
+            return `<div class="w-8 h-9 rounded-lg border flex items-center justify-center font-bold text-sm ${baseStyle}">${bit}</div>`;
+          })
+          .join("");
+      }
+
+      // Update Live Variable Inspector
+      document.getElementById("varI").textContent = s.i !== null && s.i < Math.max(rawA.length, rawB.length) ? s.i : "None";
+      document.getElementById("varDigitA").textContent = s.digitA !== null ? s.digitA : "None";
+      document.getElementById("varDigitB").textContent = s.digitB !== null ? s.digitB : "None";
+      document.getElementById("varCarry").textContent = s.carry;
+      document.getElementById("varTotal").textContent = s.total !== null ? s.total : "None";
+      document.getElementById("varChar").textContent = s.char !== null ? `"${s.char}"` : "None";
+      document.getElementById("varRes").textContent = `"${s.res}"`;
+    }
+
+    // Build visual rows for pointer i, carry, a, b, and column output bit
+    function renderBitGrid(s) {
+      const maxLen = Math.max(rawA.length, rawB.length);
+      const cols = maxLen + 1; // +1 extra slot for final overflow carry bit
+      const container = document.getElementById("bitGridContainer");
+
+      let html = "";
+
+      // 1. Index & Pointer Row
+      html += `<div class="flex items-center gap-2">
+        <div class="w-20 text-right pr-2 text-[11px] font-mono text-slate-500">index i</div>
+        <div class="flex gap-2">`;
+      for (let idx = 0; idx < cols; idx++) {
+        const isCurrent = s.i === idx;
+        const isOverflowCol = idx === maxLen;
+        html += `<div class="w-11 h-7 rounded-lg flex flex-col items-center justify-center font-mono text-xs transition-all ${
+          isCurrent
+            ? "bg-indigo-600 text-white font-bold shadow-md shadow-indigo-500/30 scale-105"
+            : "text-slate-500"
+        }">
+          <span>${isOverflowCol ? "carry" : idx}</span>
+        </div>`;
+      }
+      html += `</div></div>`;
+
+      // 2. Carry Row
+      html += `<div class="flex items-center gap-2">
+        <div class="w-20 text-right pr-2 text-xs font-mono text-amber-400">carry</div>
+        <div class="flex gap-2">`;
+      for (let idx = 0; idx < cols; idx++) {
+        const isCurrent = s.i === idx;
+        let val = "";
+        let activeCarry = false;
+        if (idx < maxLen) {
+          val = s.carriesPerIndex[idx] !== null ? s.carriesPerIndex[idx] : "";
+          activeCarry = isCurrent && val === 1;
+        } else {
+          // Overflow column
+          val = s.extraCarryBit ? "1" : "";
+          activeCarry = s.extraCarryBit;
+        }
+        html += `<div class="bit-cell w-11 h-9 rounded-xl border flex items-center justify-center font-mono text-xs font-bold ${
+          activeCarry
+            ? "bg-amber-500/20 border-amber-400 text-amber-300 shadow-sm shadow-amber-500/20"
+            : val !== ""
+            ? "bg-slate-900/70 border-slate-800 text-slate-400"
+            : "bg-slate-900/30 border-slate-800/50 text-transparent"
+        }">${val !== "" ? val : "·"}</div>`;
+      }
+      html += `</div></div>`;
+
+      // 3. String A Row
+      html += `<div class="flex items-center gap-2">
+        <div class="w-20 text-right pr-2 text-xs font-mono font-semibold text-sky-400">a${s.isReversed ? "[::-1]" : ""}</div>
+        <div class="flex gap-2">`;
+      for (let idx = 0; idx < cols; idx++) {
+        const isCurrent = s.i === idx;
+        const inBounds = idx < s.dispA.length;
+        const charVal = inBounds ? s.dispA[idx] : idx < maxLen ? "0" : "";
+        const isPadded = !inBounds && idx < maxLen;
+
+        html += `<div class="bit-cell w-11 h-11 rounded-xl border flex flex-col items-center justify-center font-mono ${
+          idx === maxLen
+            ? "border-transparent opacity-0"
+            : isCurrent
+            ? "bg-sky-500/25 border-sky-400 text-white font-bold scale-105 shadow-md shadow-sky-500/20"
+            : isPadded
+            ? "bg-slate-900/40 border-dashed border-slate-700/80 text-slate-500"
+            : "bg-slate-900 border-slate-700/90 text-sky-200 font-semibold"
+        }">
+          <span class="text-sm">${charVal}</span>
+          ${isPadded ? `<span class="text-[9px] text-slate-600 leading-none">pad</span>` : ""}
+        </div>`;
+      }
+      html += `</div></div>`;
+
+      // 4. String B Row
+      html += `<div class="flex items-center gap-2">
+        <div class="w-20 text-right pr-2 text-xs font-mono font-semibold text-purple-400">b${s.isReversed ? "[::-1]" : ""}</div>
+        <div class="flex gap-2">`;
+      for (let idx = 0; idx < cols; idx++) {
+        const isCurrent = s.i === idx;
+        const inBounds = idx < s.dispB.length;
+        const charVal = inBounds ? s.dispB[idx] : idx < maxLen ? "0" : "";
+        const isPadded = !inBounds && idx < maxLen;
+
+        html += `<div class="bit-cell w-11 h-11 rounded-xl border flex flex-col items-center justify-center font-mono ${
+          idx === maxLen
+            ? "border-transparent opacity-0"
+            : isCurrent
+            ? "bg-purple-500/25 border-purple-400 text-white font-bold scale-105 shadow-md shadow-purple-500/20"
+            : isPadded
+            ? "bg-slate-900/40 border-dashed border-slate-700/80 text-slate-500"
+            : "bg-slate-900 border-slate-700/90 text-purple-200 font-semibold"
+        }">
+          <span class="text-sm">${charVal}</span>
+          ${isPadded ? `<span class="text-[9px] text-slate-600 leading-none">pad</span>` : ""}
+        </div>`;
+      }
+      html += `</div></div>`;
+
+      // Divider line
+      html += `<div class="flex items-center gap-2">
+        <div class="w-20"></div>
+        <div class="flex-1 h-px bg-slate-700/80 my-0.5"></div>
+      </div>`;
+
+      // 5. Output char Row (total % 2)
+      html += `<div class="flex items-center gap-2">
+        <div class="w-20 text-right pr-2 text-xs font-mono font-semibold text-emerald-400">char</div>
+        <div class="flex gap-2">`;
+      for (let idx = 0; idx < cols; idx++) {
+        let outBit = null;
+        if (idx < maxLen) {
+          outBit = s.sumBitsPerIndex[idx];
+        } else if (s.extraCarryBit) {
+          outBit = "1";
+        }
+        const isCurrent = s.i === idx && outBit !== null;
+
+        html += `<div class="bit-cell w-11 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+          outBit !== null
+            ? isCurrent
+              ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 scale-105 shadow-md shadow-emerald-500/20"
+              : "bg-emerald-950/40 border-emerald-500/40 text-emerald-300"
+            : "bg-slate-900/30 border-slate-800/60 text-slate-700"
+        }">${outBit !== null ? outBit : "?"}</div>`;
+      }
+      html += `</div></div>`;
+
+      container.innerHTML = html;
+    }
+
+    // Playback Controls
+    function nextStep() {
+      if (currentStepIndex < steps.length - 1) {
+        currentStepIndex++;
+        renderStep();
+      } else {
+        stopPlay();
+      }
+    }
+
+    function prevStep() {
+      stopPlay();
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        renderStep();
+      }
+    }
+
+    function resetVisualizer() {
+      stopPlay();
+      currentStepIndex = 0;
+      renderStep();
+    }
+
+    function getSpeedMs() {
+      const sliderVal = Number(document.getElementById("speedSlider").value);
+      // Invert slider so right = faster
+      return 2050 - sliderVal;
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        stopPlay();
+      } else {
+        if (currentStepIndex >= steps.length - 1) {
+          currentStepIndex = 0;
+          renderStep();
+        }
+        isPlaying = true;
+        updatePlayButtonUI();
+        playTimer = setInterval(() => {
+          if (currentStepIndex < steps.length - 1) {
+            currentStepIndex++;
+            renderStep();
+          } else {
+            stopPlay();
+          }
+        }, getSpeedMs());
+      }
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      updatePlayButtonUI();
+    }
+
+    function updatePlayButtonUI() {
+      const btn = document.getElementById("btnPlay");
+      const icon = document.getElementById("playIcon");
+      const label = document.getElementById("playLabel");
+
+      if (isPlaying) {
+        btn.className = "px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer";
+        icon.innerHTML = `<path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />`;
+        label.textContent = "Pause";
+      } else {
+        btn.className = "px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer";
+        icon.innerHTML = `<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />`;
+        label.textContent = "Play";
+      }
+    }
+
+    // Input Handling & Presets
+    function applyInputs() {
+      const valA = document.getElementById("inputA").value.trim();
+      const valB = document.getElementById("inputB").value.trim();
+      const errorEl = document.getElementById("errorMsg");
+
+      const binaryRegex = /^[01]+$/;
+      if (!binaryRegex.test(valA) || !binaryRegex.test(valB)) {
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      errorEl.classList.add("hidden");
+      stopPlay();
+      rawA = valA;
+      rawB = valB;
+      steps = buildExecutionTrace(rawA, rawB);
+      currentStepIndex = 0;
+      renderStep();
+    }
+
+    function loadPreset(a, b) {
+      document.getElementById("inputA").value = a;
+      document.getElementById("inputB").value = b;
+      applyInputs();
+    }
+
+    // Speed Slider Listener
+    document.getElementById("speedSlider").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      const multiplier = (val / 950).toFixed(1);
+      document.getElementById("speedText").textContent = `${multiplier}x`;
+      if (isPlaying) {
+        stopPlay();
+        togglePlay();
+      }
+    });
+
+    // Keyboard Shortcuts (Left/Right arrows, Spacebar)
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") {
+        if (e.key === "Enter") applyInputs();
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stopPlay();
+        nextStep();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevStep();
+      } else if (e.key === " ") {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", () => {
+      steps = buildExecutionTrace(rawA, rawB);
+      renderStep();
+    });
+  </script>
+</body>
+</html>
