@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merge Triplets to Form Target Triplet — Algorithm Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#0b0e14',
+              900: '#111622',
+              850: '#161c2c',
+              800: '#1e2638',
+              700: '#2a354d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+    .code-line.active {
+      background-color: rgba(56, 189, 248, 0.14);
+      border-left-color: #38bdf8;
+    }
+    .code-line.active-skip {
+      background-color: rgba(244, 63, 94, 0.16);
+      border-left-color: #f43f5e;
+    }
+    .code-line.active-success {
+      background-color: rgba(16, 185, 129, 0.16);
+      border-left-color: #10b981;
+    }
+    .triplet-card {
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111622;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a354d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4a6b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-surface-900/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white font-mono font-bold text-sm">
+          1899
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Merge Triplets to Form Target Triplet</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25">
+              Greedy • Medium
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Interactive Step-by-Step Python Execution & State Visualizer</p>
+        </div>
+      </div>
+
+      <!-- Preset Selector Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="loadPreset(0)" id="preset-0" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          Ex 1 (Prompt) <span class="text-emerald-400 font-mono ml-1">→ true</span>
+        </button>
+        <button onclick="loadPreset(1)" id="preset-1" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          Ex 2 (Prompt) <span class="text-rose-400 font-mono ml-1">→ false</span>
+        </button>
+        <button onclick="loadPreset(2)" id="preset-2" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          LC Ex 1 <span class="text-emerald-400 font-mono ml-1">→ true</span>
+        </button>
+        <button onclick="toggleCustomPanel()" id="custom-toggle-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium transition border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          Custom Input
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Custom Input Bar -->
+    <div id="custom-input-panel" class="hidden border-t border-slate-800 bg-surface-950/90 px-4 sm:px-6 py-3.5">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-stretch md:items-end gap-3">
+        <div class="flex-1">
+          <label class="block text-xs font-medium text-slate-400 mb-1">triplets (2D JSON array of 3-element integer lists)</label>
+          <input id="input-triplets" type="text" value="[[1,2,3],[7,1,1]]"
+            class="w-full px-3 py-2 rounded-lg bg-surface-850 border border-slate-700 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="w-full md:w-56">
+          <label class="block text-xs font-medium text-slate-400 mb-1">target (3-element JSON array)</label>
+          <input id="input-target" type="text" value="[7,2,3]"
+            class="w-full px-3 py-2 rounded-lg bg-surface-850 border border-slate-700 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <button onclick="applyCustomInput()"
+          class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20 whitespace-nowrap">
+          Load & Visualize
+        </button>
+      </div>
+      <div id="custom-error" class="hidden max-w-7xl mx-auto mt-2 text-xs text-rose-400 font-medium"></div>
+    </div>
+  </header>
+
+  <!-- Playback Controls Toolbar -->
+  <div class="border-b border-slate-800/80 bg-surface-850/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button onclick="resetSteps()" title="Reset to Step 0"
+          class="p-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-300 border border-slate-700/80 transition disabled:opacity-40" id="btn-reset">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        </button>
+
+        <button onclick="stepBackward()" id="btn-prev"
+          class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+          Prev
+        </button>
+
+        <button onclick="togglePlay()" id="btn-play"
+          class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition shadow-md shadow-sky-500/20">
+          <svg id="icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+          <svg id="icon-pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+          <span id="play-label">Auto Play</span>
+        </button>
+
+        <button onclick="stepForward()" id="btn-next"
+          class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          Next
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+
+      <!-- Progress & Speed -->
+      <div class="flex items-center gap-4 text-xs text-slate-400">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">Speed</span>
+          <input id="speed-slider" type="range" min="250" max="1800" step="50" value="950"
+            class="w-24 accent-sky-500 cursor-pointer" />
+          <span id="speed-display" class="font-mono text-slate-300 w-11">1.0x</span>
+        </div>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <div class="font-mono">
+          Step <span id="step-counter" class="text-white font-semibold">0</span> / <span id="step-total">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Column: Visual Dashboard (7 cols on lg) -->
+    <div class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Step Explanation Banner -->
+      <div id="explanation-card" class="rounded-2xl bg-surface-900 border border-slate-800 p-4 sm:p-5 shadow-xl relative overflow-hidden">
+        <div id="explanation-accent" class="absolute top-0 left-0 bottom-0 w-1.5 bg-sky-500 transition-colors duration-300"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="step-badge" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                Initialize
+              </span>
+              <span id="line-badge" class="text-xs font-mono text-slate-400">Line 3</span>
+            </div>
+            <p id="explanation-text" class="text-sm sm:text-[15px] text-slate-100 leading-relaxed font-medium">
+              Initialize an empty set <code class="px-1.5 py-0.5 rounded bg-surface-800 text-sky-300 font-mono text-xs">good = set()</code> to track which target indices (0, 1, 2) we can safely achieve.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Target Triplet & `good` Set Dashboard -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Target Triplet & Achieved Indices (<code class="text-sky-400 font-mono">good</code>)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">We need every index <code class="font-mono text-slate-300">0, 1, 2</code> in <code class="font-mono text-slate-300">good</code> without ever exceeding any target coordinate.</p>
+          </div>
+          <!-- Live `good` Set Pill -->
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-950 border border-slate-800">
+            <span class="text-xs font-mono text-slate-400">good =</span>
+            <span id="good-set-display" class="text-sm font-mono font-bold text-emerald-400">set()</span>
+            <span id="good-len-badge" class="ml-1 px-1.5 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-300">len: 0/3</span>
+          </div>
+        </div>
+
+        <!-- 3 Target Index Slots -->
+        <div id="target-slots" class="grid grid-cols-3 gap-3 sm:gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Candidate Triplets List -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Candidate <code class="text-sky-400 font-mono">triplets</code></h2>
+            <p class="text-xs text-slate-500 mt-0.5">Any triplet with <code class="font-mono text-rose-300">t[k] &gt; target[k]</code> is poisoned and skipped immediately.</p>
+          </div>
+          <span id="triplets-count" class="text-xs font-mono text-slate-400 bg-surface-850 px-2.5 py-1 rounded-lg border border-slate-800">0 triplets</span>
+        </div>
+
+        <div id="triplets-container" class="flex flex-col gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Final Return Banner (shown at completion) -->
+      <div id="result-banner" class="hidden rounded-2xl p-5 border shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="result-icon" class="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-bold"></div>
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider opacity-80" id="result-subtitle">Final Result: len(good) == 3</div>
+              <div class="text-lg sm:text-xl font-bold tracking-tight" id="result-title">Output: true</div>
+            </div>
+          </div>
+          <button onclick="resetSteps()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
+            Replay
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Python Code Panel & Live State (5 cols on lg) -->
+    <div class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-20">
+
+      <!-- Code Editor Card -->
+      <div class="rounded-2xl bg-[#131720] border border-slate-800 shadow-2xl overflow-hidden">
+        <!-- Editor Window Header -->
+        <div class="px-4 py-2.5 bg-surface-900 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">solution.py • Python3</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-500">O(n) Time • O(1) Space</span>
+        </div>
+
+        <!-- Exact Python Code Lines 1-12 -->
+        <div class="py-3 font-mono text-[13px] sm:text-sm leading-6 overflow-x-auto select-none" id="code-container">
+          <div id="code-line-1" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">1</span>
+            <span><span class="text-rose-400">class</span> <span class="text-amber-300">Solution</span>:</span>
+          </div>
+          <div id="code-line-2" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">2</span>
+            <span class="pl-4"><span class="text-rose-400">def</span> <span class="text-sky-300">mergeTriplets</span>(<span class="text-orange-300">self</span>, triplets: List[List[<span class="text-sky-300">int</span>]], target: List[<span class="text-sky-300">int</span>]) -&gt; <span class="text-sky-300">bool</span>:</span>
+          </div>
+          <div id="code-line-3" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">3</span>
+            <span class="pl-8">good = <span class="text-sky-300">set</span>()</span>
+          </div>
+          <div id="code-line-4" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">4</span>
+            <span>&nbsp;</span>
+          </div>
+          <div id="code-line-5" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">5</span>
+            <span class="pl-8"><span class="text-rose-400">for</span> t <span class="text-rose-400">in</span> triplets:</span>
+          </div>
+          <div id="code-line-6" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">6</span>
+            <span class="pl-12"><span class="text-rose-400">if</span> t[<span class="text-purple-300">0</span>] &gt; target[<span class="text-purple-300">0</span>] <span class="text-rose-400">or</span> t[<span class="text-purple-300">1</span>] &gt; target[<span class="text-purple-300">1</span>] <span class="text-rose-400">or</span> t[<span class="text-purple-300">2</span>] &gt; target[<span class="text-purple-300">2</span>]:</span>
+          </div>
+          <div id="code-line-7" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">7</span>
+            <span class="pl-16"><span class="text-rose-400">continue</span></span>
+          </div>
+          <div id="code-line-8" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">8</span>
+            <span>&nbsp;</span>
+          </div>
+          <div id="code-line-9" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">9</span>
+            <span class="pl-12"><span class="text-rose-400">for</span> i, v <span class="text-rose-400">in</span> <span class="text-sky-300">enumerate</span>(t):</span>
+          </div>
+          <div id="code-line-10" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">10</span>
+            <span class="pl-16"><span class="text-rose-400">if</span> v == target[i]:</span>
+          </div>
+          <div id="code-line-11" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">11</span>
+            <span class="pl-20">good.add(i)</span>
+          </div>
+          <div id="code-line-12" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">12</span>
+            <span class="pl-8"><span class="text-rose-400">return</span> <span class="text-sky-300">len</span>(good) == <span class="text-purple-300">3</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Variable Watch Panel -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-4 shadow-xl">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Live Variables</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 font-mono text-xs">
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">t (current triplet)</div>
+            <div id="var-t" class="text-sky-300 font-semibold">None</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">good (set)</div>
+            <div id="var-good" class="text-emerald-300 font-semibold">set()</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">i (index)</div>
+            <div id="var-i" class="text-amber-300 font-semibold">—</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">v (value)</div>
+            <div id="var-v" class="text-purple-300 font-semibold">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Greedy Intuition Quick Note -->
+      <div class="rounded-2xl bg-surface-900/60 border border-slate-800/70 p-4 text-xs text-slate-400 leading-relaxed">
+        <span class="font-semibold text-slate-200">Why Greedy Works:</span> Merging triplets takes the element-wise <code class="text-sky-300 font-mono">max()</code>. Once a coordinate exceeds <code class="text-rose-300 font-mono">target[k]</code>, it can never decrease back down, so any triplet with <code class="text-rose-300 font-mono">t[k] &gt; target[k]</code> must be ignored. Among all remaining safe triplets (<code class="text-emerald-300 font-mono">t[k] &lt;= target[k]</code>), we simply check if each target value appears at least once in its corresponding index.
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // PRESET TEST CASES
+    // =========================================================================
+    const PRESETS = [
+      {
+        name: "Example 1 (From Prompt)",
+        triplets: [[1, 2, 3], [7, 1, 1]],
+        target: [7, 2, 3]
+      },
+      {
+        name: "Example 2 (From Prompt)",
+        triplets: [[2, 5, 6], [1, 4, 4], [5, 7, 5]],
+        target: [5, 4, 6]
+      },
+      {
+        name: "Classic LeetCode Example 1",
+        triplets: [[2, 5, 3], [1, 8, 4], [1, 7, 5]],
+        target: [2, 7, 5]
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let currentTriplets = [];
+    let currentTarget = [];
+    let steps = [];
+    let currentStepIdx = 0;
+    let isPlaying = false;
+    let playTimer = null;
+
+    // =========================================================================
+    // STEP GENERATOR (Simulates exact Python execution line-by-line)
+    // =========================================================================
+    function generateExecutionSteps(triplets, target) {
+      const recordedSteps = [];
+      const good = new Set();
+      // Track status of each triplet card: 'pending' | 'active' | 'skipped' | 'valid'
+      const tripletStatuses = triplets.map(() => 'pending');
+      // Track which indices were contributed by which triplet
+      const tripletMatchedIndices = triplets.map(() => []);
+
+      const cloneState = (overrides = {}) => ({
+        line: 3,
+        lineType: 'normal', // 'normal' | 'skip' | 'success'
+        badge: 'Initialize',
+        explanation: '',
+        activeTripletIdx: null,
+        activeElemIdx: null,
+        violatingIndices: [],
+        matchedElemIdx: null,
+        justAddedIdx: null,
+        good: Array.from(good).sort((a, b) => a - b),
+        tripletStatuses: [...tripletStatuses],
+        tripletMatchedIndices: tripletMatchedIndices.map(arr => [...arr]),
+        varT: 'None',
+        varI: '—',
+        varV: '—',
+        isDone: false,
+        finalResult: null,
+        ...overrides
+      });
+
+      // Step 0: Line 3 -> good = set()
+      recordedSteps.push(cloneState({
+        line: 3,
+        badge: 'Initialize',
+        explanation: `Initialize an empty set <code>good = set()</code> to record which target indices (0, 1, 2) we can safely match.`
+      }));
+
+      for (let tIdx = 0; tIdx < triplets.length; tIdx++) {
+        const t = triplets[tIdx];
+        tripletStatuses[tIdx] = 'active';
+
+        // Line 5: for t in triplets
+        recordedSteps.push(cloneState({
+          line: 5,
+          badge: `Triplet #${tIdx}`,
+          activeTripletIdx: tIdx,
+          varT: `[${t.join(', ')}]`,
+          explanation: `Select next triplet <code>t = [${t.join(', ')}]</code> at index ${tIdx}.`
+        }));
+
+        // Check line 6: if t[0] > target[0] or t[1] > target[1] or t[2] > target[2]
+        const violations = [];
+        for (let k = 0; k < 3; k++) {
+          if (t[k] > target[k]) violations.push(k);
+        }
+
+        if (violations.length > 0) {
+          const violationDesc = violations
+            .map(k => `<code>t[${k}] (${t[k]}) &gt; target[${k}] (${target[k]})</code>`)
+            .join(', ');
+
+          recordedSteps.push(cloneState({
+            line: 6,
+            lineType: 'skip',
+            badge: 'Check Bounds',
+            activeTripletIdx: tIdx,
+            violatingIndices: violations,
+            varT: `[${t.join(', ')}]`,
+            explanation: `Condition is <b>True</b> because ${violationDesc}. Using this triplet in a max-merge would permanently overshoot the target!`
+          }));
+
+          tripletStatuses[tIdx] = 'skipped';
+          recordedSteps.push(cloneState({
+            line: 7,
+            lineType: 'skip',
+            badge: 'Skip Triplet',
+            activeTripletIdx: tIdx,
+            violatingIndices: violations,
+            varT: `[${t.join(', ')}]`,
+            explanation: `Execute <code>continue</code> — discard <code>[${t.join(', ')}]</code> and move to the next triplet.`
+          }));
+          continue;
+        } else {
+          recordedSteps.push(cloneState({
+            line: 6,
+            lineType: 'success',
+            badge: 'Valid Triplet',
+            activeTripletIdx: tIdx,
+            varT: `[${t.join(', ')}]`,
+            explanation: `Condition is <b>False</b> (<code>${t[0]} &le; ${target[0]}</code>, <code>${t[1]} &le; ${target[1]}</code>, and <code>${t[2]} &le; ${target[2]}</code>). This triplet is safe to merge!`
+          }));
+        }
+
+        // Inner loop: for i, v in enumerate(t)
+        for (let i = 0; i < 3; i++) {
+          const v = t[i];
+
+          recordedSteps.push(cloneState({
+            line: 9,
+            badge: `Enumerate i=${i}`,
+            activeTripletIdx: tIdx,
+            activeElemIdx: i,
+            varT: `[${t.join(', ')}]`,
+            varI: `${i}`,
+            varV: `${v}`,
+            explanation: `Inspect index <code>i = ${i}</code> with value <code>v = ${v}</code>.`
+          }));
+
+          const isMatch = (v === target[i]);
+          recordedSteps.push(cloneState({
+            line: 10,
+            lineType: isMatch ? 'success' : 'normal',
+            badge: isMatch ? 'Match Found' : 'No Match',
+            activeTripletIdx: tIdx,
+            activeElemIdx: i,
+            matchedElemIdx: isMatch ? i : null,
+            varT: `[${t.join(', ')}]`,
+            varI: `${i}`,
+            varV: `${v}`,
+            explanation: isMatch
+              ? `<code>v == target[${i}]</code> is <b>True</b> (<code>${v} == ${target[i]}</code>)! We can achieve target index ${i}.`
+              : `<code>v == target[${i}]</code> is <b>False</b> (<code>${v} != ${target[i]}</code>). Nothing to add for index ${i}.`
+          }));
+
+          if (isMatch) {
+            const alreadyInGood = good.has(i);
+            good.add(i);
+            if (!tripletMatchedIndices[tIdx].includes(i)) {
+              tripletMatchedIndices[tIdx].push(i);
+            }
+
+            recordedSteps.push(cloneState({
+              line: 11,
+              lineType: 'success',
+              badge: 'good.add(i)',
+              activeTripletIdx: tIdx,
+              activeElemIdx: i,
+              matchedElemIdx: i,
+              justAddedIdx: i,
+              varT: `[${t.join(', ')}]`,
+              varI: `${i}`,
+              varV: `${v}`,
+              explanation: alreadyInGood
+                ? `<code>good.add(${i})</code> — index <code>${i}</code> is already in <code>good</code>, so the set remains <code>{${Array.from(good).sort().join(', ')}}</code>.`
+                : `<code>good.add(${i})</code> — added index <code>${i}</code> to <code>good</code>! Now <code>good = {${Array.from(good).sort().join(', ')}}</code>.`
+            }));
+          }
+        }
+
+        tripletStatuses[tIdx] = 'valid';
+      }
+
+      // Final line 12: return len(good) == 3
+      const finalResult = good.size === 3;
+      recordedSteps.push(cloneState({
+        line: 12,
+        lineType: finalResult ? 'success' : 'skip',
+        badge: 'Return Result',
+        isDone: true,
+        finalResult,
+        explanation: finalResult
+          ? `All triplets processed. <code>len(good) == 3</code> (<code>{0, 1, 2}</code>) is <b>True</b> — we can merge valid triplets to form <code>[${target.join(', ')}]</code>!`
+          : `All triplets processed. <code>len(good)</code> is <b>${good.size}</b> (<code>${good.size === 0 ? 'set()' : '{' + Array.from(good).sort().join(', ') + '}'}</code>) != 3, so return <b>False</b>.`
+      }));
+
+      return recordedSteps;
+    }
+
+    // =========================================================================
+    // RENDERING ENGINE
+    // =========================================================================
+    function renderCurrentStep() {
+      const step = steps[currentStepIdx];
+      if (!step) return;
+
+      // 1. Update Step Counter & Navigation Buttons
+      document.getElementById('step-counter').textContent = currentStepIdx;
+      document.getElementById('step-total').textContent = steps.length - 1;
+      document.getElementById('btn-prev').disabled = currentStepIdx === 0;
+      document.getElementById('btn-next').disabled = currentStepIdx === steps.length - 1;
+
+      // 2. Highlight Active Python Code Line
+      for (let l = 1; l <= 12; l++) {
+        const el = document.getElementById(`code-line-${l}`);
+        el.classList.remove('active', 'active-skip', 'active-success');
+        if (l === step.line) {
+          if (step.lineType === 'skip') el.classList.add('active-skip');
+          else if (step.lineType === 'success') el.classList.add('active-success');
+          else el.classList.add('active');
+        }
+      }
+
+      // 3. Update Explanation Card
+      const accent = document.getElementById('explanation-accent');
+      const badge = document.getElementById('step-badge');
+      document.getElementById('line-badge').textContent = `Line ${step.line}`;
+      document.getElementById('explanation-text').innerHTML = step.explanation;
+
+      if (step.lineType === 'skip') {
+        accent.className = 'absolute top-0 left-0 bottom-0 w-1.5 bg-rose-500 transition-colors duration-300';
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      } else if (step.lineType === 'success') {
+        accent.className = 'absolute top-0 left-0 bottom-0 w-1.5 bg-emerald-500 transition-colors duration-300';
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else {
+        accent.className = 'absolute top-0 left-0 bottom-0 w-1.5 bg-sky-500 transition-colors duration-300';
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30';
+      }
+      badge.textContent = step.badge;
+
+      // 4. Update Live Variables & `good` Set Display
+      const goodFormatted = step.good.length === 0 ? 'set()' : `{${step.good.join(', ')}}`;
+      document.getElementById('good-set-display').textContent = goodFormatted;
+      document.getElementById('good-len-badge').textContent = `len: ${step.good.length}/3`;
+      document.getElementById('var-t').textContent = step.varT;
+      document.getElementById('var-good').textContent = goodFormatted;
+      document.getElementById('var-i').textContent = step.varI;
+      document.getElementById('var-v').textContent = step.varV;
+
+      // 5. Render Target Slots (Indices 0, 1, 2)
+      const targetSlotsEl = document.getElementById('target-slots');
+      targetSlotsEl.innerHTML = currentTarget.map((val, idx) => {
+        const isAchieved = step.good.includes(idx);
+        const isJustAdded = step.justAddedIdx === idx;
+        const isComparing = step.activeElemIdx === idx;
+
+        let cardStyle = 'bg-surface-950 border-slate-800';
+        let badgeHtml = `<span class="text-[11px] font-mono text-slate-500">Missing</span>`;
+        let valColor = 'text-slate-200';
+
+        if (isAchieved) {
+          cardStyle = isJustAdded
+            ? 'bg-emerald-500/20 border-emerald-400 ring-2 ring-emerald-400/40 scale-[1.02]'
+            : 'bg-emerald-500/10 border-emerald-500/40';
+          badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-emerald-400">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            In good
+          </span>`;
+          valColor = 'text-emerald-300';
+        } else if (isComparing) {
+          cardStyle = 'bg-sky-500/10 border-sky-500/50';
+        }
+
+        return `
+          <div class="rounded-xl border p-3.5 transition-all duration-300 flex flex-col items-center justify-between ${cardStyle}">
+            <div class="w-full flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+              <span>target[${idx}]</span>
+              ${badgeHtml}
+            </div>
+            <div class="text-2xl sm:text-3xl font-mono font-bold ${valColor} my-1">${val}</div>
+            <div class="text-[11px] font-mono text-slate-500">index ${idx}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 6. Render Candidate Triplet Cards
+      document.getElementById('triplets-count').textContent = `${currentTriplets.length} triplet${currentTriplets.length === 1 ? '' : 's'}`;
+      const tripletsContainer = document.getElementById('triplets-container');
+
+      tripletsContainer.innerHTML = currentTriplets.map((triplet, tIdx) => {
+        const status = step.tripletStatuses[tIdx];
+        const isCurrent = step.activeTripletIdx === tIdx;
+        const matchedIndices = step.tripletMatchedIndices[tIdx] || [];
+
+        let wrapperClasses = 'bg-surface-950/90 border-slate-800/90';
+        let statusTag = `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-800 text-slate-400">Pending</span>`;
+
+        if (isCurrent && status !== 'skipped') {
+          wrapperClasses = 'bg-surface-850 border-sky-500/70 ring-1 ring-sky-500/30 shadow-lg shadow-sky-500/5';
+          statusTag = `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">Inspecting</span>`;
+        } else if (status === 'skipped') {
+          wrapperClasses = 'bg-rose-950/20 border-rose-500/30 opacity-75';
+          statusTag = `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Skipped (&gt; target)</span>`;
+        } else if (status === 'valid') {
+          wrapperClasses = 'bg-emerald-950/15 border-emerald-500/30';
+          statusTag = `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Valid Merge Candidate</span>`;
+        }
+
+        const cellsHtml = triplet.map((num, elemIdx) => {
+          const isViolating = isCurrent && step.violatingIndices.includes(elemIdx);
+          const isElemFocused = isCurrent && step.activeElemIdx === elemIdx;
+          const isMatchedHere = matchedIndices.includes(elemIdx) || (isCurrent && step.matchedElemIdx === elemIdx);
+          const exceedsTarget = num > currentTarget[elemIdx];
+
+          let cellClasses = 'bg-surface-900 border-slate-700/80 text-slate-200';
+          let subLabel = `<span class="text-slate-500">≤ ${currentTarget[elemIdx]}</span>`;
+
+          if (isViolating || (status === 'skipped' && exceedsTarget)) {
+            cellClasses = 'bg-rose-500/20 border-rose-500 text-rose-200 font-bold';
+            subLabel = `<span class="text-rose-400 font-semibold">&gt; ${currentTarget[elemIdx]}!</span>`;
+          } else if (isMatchedHere) {
+            cellClasses = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+            subLabel = `<span class="text-emerald-400 font-semibold">== ${currentTarget[elemIdx]} ✓</span>`;
+          } else if (isElemFocused) {
+            cellClasses = 'bg-sky-500/20 border-sky-400 text-white font-bold scale-105';
+            subLabel = `<span class="text-sky-300">vs ${currentTarget[elemIdx]}</span>`;
+          }
+
+          return `
+            <div class="flex flex-col items-center justify-center px-3.5 py-2 rounded-lg border transition-all duration-200 min-w-[64px] ${cellClasses}">
+              <span class="font-mono text-base sm:text-lg">${num}</span>
+              <span class="font-mono text-[10px] mt-0.5">${subLabel}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="triplet-card rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-3 ${wrapperClasses}">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-mono text-slate-500 w-7">#${tIdx}</span>
+              <div class="flex items-center gap-2">
+                ${cellsHtml}
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${statusTag}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 7. Show/Hide Final Result Banner
+      const resultBanner = document.getElementById('result-banner');
+      if (step.isDone) {
+        resultBanner.classList.remove('hidden');
+        const resultIcon = document.getElementById('result-icon');
+        const resultTitle = document.getElementById('result-title');
+        const resultSubtitle = document.getElementById('result-subtitle');
+
+        if (step.finalResult) {
+          resultBanner.className = 'rounded-2xl p-5 border border-emerald-500/40 bg-emerald-500/10 text-emerald-100 shadow-xl';
+          resultIcon.className = 'w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold border border-emerald-500/30';
+          resultIcon.textContent = '✓';
+          resultSubtitle.textContent = `len(good) == 3  →  {0, 1, 2}`;
+          resultTitle.textContent = 'Output: true';
+        } else {
+          resultBanner.className = 'rounded-2xl p-5 border border-rose-500/40 bg-rose-500/10 text-rose-100 shadow-xl';
+          resultIcon.className = 'w-11 h-11 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl font-bold border border-rose-500/30';
+          resultIcon.textContent = '✕';
+          resultSubtitle.textContent = `len(good) == ${step.good.length} != 3  →  Missing indices`;
+          resultTitle.textContent = 'Output: false';
+        }
+      } else {
+        resultBanner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // PLAYBACK & CONTROLS
+    // =========================================================================
+    function stepForward() {
+      if (currentStepIdx < steps.length - 1) {
+        currentStepIdx++;
+        renderCurrentStep();
+      } else {
+        stopPlay();
+      }
+    }
+
+    function stepBackward() {
+      stopPlay();
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderCurrentStep();
+      }
+    }
+
+    function resetSteps() {
+      stopPlay();
+      currentStepIdx = 0;
+      renderCurrentStep();
+    }
+
+    function getDelayMs() {
+      // Invert slider so right = faster
+      const val = parseInt(document.getElementById('speed-slider').value, 10);
+      return 2050 - val;
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        stopPlay();
+      } else {
+        if (currentStepIdx >= steps.length - 1) {
+          currentStepIdx = 0;
+          renderCurrentStep();
+        }
+        isPlaying = true;
+        document.getElementById('icon-play').classList.add('hidden');
+        document.getElementById('icon-pause').classList.remove('hidden');
+        document.getElementById('play-label').textContent = 'Pause';
+        scheduleNextTick();
+      }
+    }
+
+    function scheduleNextTick() {
+      clearTimeout(playTimer);
+      if (!isPlaying) return;
+      playTimer = setTimeout(() => {
+        if (currentStepIdx < steps.length - 1) {
+          currentStepIdx++;
+          renderCurrentStep();
+          scheduleNextTick();
+        } else {
+          stopPlay();
+        }
+      }, getDelayMs());
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      clearTimeout(playTimer);
+      document.getElementById('icon-play').classList.remove('hidden');
+      document.getElementById('icon-pause').classList.add('hidden');
+      document.getElementById('play-label').textContent = 'Auto Play';
+    }
+
+    document.getElementById('speed-slider').addEventListener('input', (e) => {
+      const delay = getDelayMs();
+      const multiplier = (1000 / delay).toFixed(1);
+      document.getElementById('speed-display').textContent = `${multiplier}x`;
+      if (isPlaying) scheduleNextTick();
+    });
+
+    // Keyboard shortcuts: Left / Right arrow keys & Spacebar
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stopPlay();
+        stepForward();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepBackward();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // =========================================================================
+    // DATA LOADING & CUSTOM INPUT VALIDATION
+    // =========================================================================
+    function initializeVisualizer(triplets, target, activePresetIdx = -1) {
+      stopPlay();
+      currentTriplets = triplets;
+      currentTarget = target;
+      steps = generateExecutionSteps(triplets, target);
+      currentStepIdx = 0;
+
+      // Sync custom input fields
+      document.getElementById('input-triplets').value = JSON.stringify(triplets);
+      document.getElementById('input-target').value = JSON.stringify(target);
+      document.getElementById('custom-error').classList.add('hidden');
+
+      // Highlight active preset button
+      document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+        if (idx === activePresetIdx) {
+          btn.classList.add('ring-2', 'ring-sky-500', 'border-sky-500', 'bg-surface-700', 'text-white');
+        } else {
+          btn.classList.remove('ring-2', 'ring-sky-500', 'border-sky-500', 'bg-surface-700', 'text-white');
+        }
+      });
+
+      renderCurrentStep();
+    }
+
+    function loadPreset(index) {
+      const p = PRESETS[index];
+      if (!p) return;
+      initializeVisualizer(p.triplets, p.target, index);
+    }
+
+    function toggleCustomPanel() {
+      const panel = document.getElementById('custom-input-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    function applyCustomInput() {
+      const errEl = document.getElementById('custom-error');
+      try {
+        const rawTriplets = JSON.parse(document.getElementById('input-triplets').value.trim());
+        const rawTarget = JSON.parse(document.getElementById('input-target').value.trim());
+
+        if (!Array.isArray(rawTriplets) || rawTriplets.length === 0 || rawTriplets.length > 15) {
+          throw new Error('triplets must be a non-empty array of 1 to 15 triplets.');
+        }
+        for (const t of rawTriplets) {
+          if (!Array.isArray(t) || t.length !== 3 || t.some(n => typeof n !== 'number' || !Number.isInteger(n))) {
+            throw new Error('Each item in triplets must be an array of exactly 3 integers, e.g. [1, 2, 3].');
+          }
+        }
+        if (!Array.isArray(rawTarget) || rawTarget.length !== 3 || rawTarget.some(n => typeof n !== 'number' || !Number.isInteger(n))) {
+          throw new Error('target must be an array of exactly 3 integers, e.g. [7, 2, 3].');
+        }
+
+        errEl.classList.add('hidden');
+        initializeVisualizer(rawTriplets, rawTarget, -1);
+      } catch (err) {
+        errEl.textContent = `Invalid Input: ${err.message}`;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // Boot with Example 1 from user's prompt
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPreset(0);
+    });
+  </script>
+</body>
+</html>
