@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode 846: Hand of Straights — Algorithm Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    .code-line {
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+      border-left: 3px solid transparent;
+    }
+    .code-line.active {
+      background-color: rgba(56, 189, 248, 0.16);
+      border-left-color: #38bdf8;
+    }
+    .code-line.error-line {
+      background-color: rgba(244, 63, 94, 0.22);
+      border-left-color: #f43f5e;
+    }
+    .code-line.success-line {
+      background-color: rgba(16, 185, 129, 0.22);
+      border-left-color: #10b981;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-sky-500/30">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-mono font-bold text-white shadow-lg shadow-sky-500/20">
+          846
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Hand of Straights</h1>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Medium
+            </span>
+            <span class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              O(n · log n)
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Greedy + Hash Map + Min-Heap Visualization (NeetCode Python Approach)</p>
+        </div>
+      </div>
+
+      <!-- Preset Selector & Custom Input Toggle -->
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="presetSelect" class="text-xs font-medium text-slate-400 hidden md:inline">Test Case:</label>
+        <select id="presetSelect" class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 transition cursor-pointer">
+          <option value="valid">1. Valid Straights: [1,2,3,6,2,3,4,7,8], k=3</option>
+          <option value="heapTrap">2. Heap Trap (i != minH[0]): [1,2,2,3], k=2</option>
+          <option value="missingCard">3. Missing Card: [1,2,4,5], k=2</option>
+          <option value="notDivisible">4. Not Divisible: [1,2,3,4,5], k=3</option>
+          <option value="singletons">5. Singletons: [5,1,3], k=1</option>
+          <option value="custom">Custom Input...</option>
+        </select>
+
+        <button id="toggleCustomBtn" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 transition">
+          Custom Input
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Custom Input Bar -->
+    <div id="customInputBar" class="hidden border-t border-slate-800 bg-slate-900 px-4 py-3">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-end gap-3">
+        <div class="flex-1 min-w-[220px]">
+          <label for="handInput" class="block text-xs font-medium text-slate-400 mb-1">hand (comma-separated integers)</label>
+          <input id="handInput" type="text" value="1, 2, 3, 6, 2, 3, 4, 7, 8"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="w-32">
+          <label for="groupSizeInput" class="block text-xs font-medium text-slate-400 mb-1">groupSize</label>
+          <input id="groupSizeInput" type="number" min="1" max="20" value="3"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <button id="applyInputBtn" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium transition shadow-sm">
+          Run Visualization
+        </button>
+        <p id="inputErrorMsg" class="text-xs text-rose-400 hidden"></p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left Column: Playback Controls & Synchronized Python Code -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- Playback Controls Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-1.5">
+            <button id="resetBtn" title="Reset (R)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+            <button id="prevBtn" title="Step Back (Left Arrow)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95 disabled:opacity-40">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button id="playPauseBtn" title="Play / Pause (Space)" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-sky-600/20 transition active:scale-95">
+              <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="playPauseText">Play</span>
+            </button>
+            <button id="nextBtn" title="Step Forward (Right Arrow)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95 disabled:opacity-40">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- Speed Selector -->
+          <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition">0.5x</button>
+            <button data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-xs font-mono bg-sky-600 text-white font-semibold transition">1.0x</button>
+            <button data-speed="1.5" class="speed-btn px-2 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition">1.5x</button>
+            <button data-speed="2" class="speed-btn px-2 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition">2.0x</button>
+          </div>
+        </div>
+
+        <!-- Step Scrubber -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs text-slate-400 font-mono">
+            <span>Step <strong id="stepCounter" class="text-slate-100">1 / 1</strong></span>
+            <span id="phaseBadge" class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 text-[11px]">Check</span>
+          </div>
+          <input id="stepSlider" type="range" min="0" max="0" value="0" class="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg" />
+        </div>
+      </div>
+
+      <!-- Python Code Panel -->
+      <div class="bg-[#16191e] border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex-1 flex flex-col">
+        <div class="px-4 py-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-300">solution.py</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-500">Python 3 (23 lines)</span>
+        </div>
+
+        <div id="codeContainer" class="py-3 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto flex-1 select-none">
+          <!-- 23 Python lines rendered immediately on load -->
+        </div>
+
+        <!-- Live Variables Inspector -->
+        <div class="border-t border-slate-800 bg-slate-900/95 px-4 py-3">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">Local Variables</div>
+          <div id="variablesStrip" class="flex flex-wrap gap-2 font-mono text-xs">
+            <!-- Live variables injected by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Data Structure Visualizations -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Execution Step Banner -->
+      <div id="explanationCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl transition-colors">
+        <div class="flex items-start gap-3">
+          <div id="statusIcon" class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center shrink-0 mt-0.5 font-mono font-bold text-sm">
+            i
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h2 id="stepTitle" class="text-sm sm:text-base font-semibold text-white">Ready to Trace</h2>
+              <span id="returnBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-mono font-bold"></span>
+            </div>
+            <p id="stepDescription" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Press Play or Step Forward to watch how the Hash Map and Min-Heap greedily form consecutive groups.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Hand Cards Panel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <h3 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-300">Input Hand Cards</h3>
+            <span id="handMeta" class="text-xs font-mono text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700 inline-block"></span> Available</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></span> Active</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/40 border border-emerald-500/60 inline-block"></span> Grouped</span>
+          </div>
+        </div>
+        <div id="handCardsContainer" class="flex flex-wrap gap-2">
+          <!-- Cards rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Middle Grid: Frequency Hash Map + Min-Heap -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- Hash Map (count) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-300">
+              Hash Map <code class="text-sky-400 font-mono lowercase">count</code>
+            </h3>
+            <span class="text-[11px] font-mono text-slate-400">card → remaining</span>
+          </div>
+          <div id="hashMapContainer" class="grid grid-cols-3 sm:grid-cols-4 gap-2 content-start flex-1 min-h-[140px]">
+            <!-- Key-value badges rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Min-Heap (minH) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-300">
+              Min-Heap <code class="text-amber-400 font-mono lowercase">minH</code>
+            </h3>
+            <span class="text-[11px] font-mono text-amber-300/90">root = minH[0]</span>
+          </div>
+
+          <!-- Visual Binary Tree SVG -->
+          <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-2 mb-2.5 flex items-center justify-center min-h-[135px]">
+            <svg id="heapTreeSvg" class="w-full h-[130px] overflow-visible"></svg>
+          </div>
+
+          <!-- Heap Array Strip -->
+          <div>
+            <div class="text-[11px] font-mono text-slate-400 mb-1">Array backing:</div>
+            <div id="heapArrayContainer" class="flex flex-wrap gap-1.5 min-h-[32px]">
+              <!-- Heap array items -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Straight Groups Builder Panel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-300">
+              Straight Groups Builder
+            </h3>
+            <p class="text-xs text-slate-400">Each group requires <span id="groupSizeDisplay" class="font-mono text-sky-400 font-semibold">3</span> consecutive integers starting at <code class="font-mono text-amber-300">first = minH[0]</code></p>
+          </div>
+          <div id="groupProgressText" class="text-xs font-mono text-slate-400"></div>
+        </div>
+
+        <div id="groupsContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          <!-- Completed and active group slots -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT NEETCODE PYTHON SOLUTION (23 LINES)
+    // =========================================================================
+    const PYTHON_LINES = [
+      { num: 1,  indent: 0, text: 'class Solution:' },
+      { num: 2,  indent: 1, text: 'def isNStraightHand(self, hand: List[int], groupSize: int) -> bool:' },
+      { num: 3,  indent: 2, text: 'if len(hand) % groupSize:' },
+      { num: 4,  indent: 3, text: 'return False' },
+      { num: 5,  indent: 0, text: '' },
+      { num: 6,  indent: 2, text: 'count = {}' },
+      { num: 7,  indent: 2, text: 'for n in hand:' },
+      { num: 8,  indent: 3, text: 'count[n] = 1 + count.get(n, 0)' },
+      { num: 9,  indent: 0, text: '' },
+      { num: 10, indent: 2, text: 'minH = list(count.keys())' },
+      { num: 11, indent: 2, text: 'heapq.heapify(minH)' },
+      { num: 12, indent: 2, text: 'while minH:' },
+      { num: 13, indent: 3, text: 'first = minH[0]' },
+      { num: 14, indent: 0, text: '' },
+      { num: 15, indent: 3, text: 'for i in range(first, first + groupSize):' },
+      { num: 16, indent: 4, text: 'if i not in count:' },
+      { num: 17, indent: 5, text: 'return False' },
+      { num: 18, indent: 4, text: 'count[i] -= 1' },
+      { num: 19, indent: 4, text: 'if count[i] == 0:' },
+      { num: 20, indent: 5, text: 'if i != minH[0]:' },
+      { num: 21, indent: 6, text: 'return False' },
+      { num: 22, indent: 5, text: 'heapq.heappop(minH)' },
+      { num: 23, indent: 2, text: 'return True' },
+    ];
+
+    // =========================================================================
+    // 2. ZERO-REGEX CHARACTER-BY-CHARACTER PYTHON SYNTAX HIGHLIGHTER
+    // =========================================================================
+    const KEYWORDS = new Set(['class', 'def', 'if', 'for', 'in', 'not', 'while', 'return']);
+    const BOOLEANS = new Set(['True', 'False']);
+    const BUILTINS = new Set(['List', 'int', 'bool', 'len', 'list', 'range']);
+    const METHODS  = new Set(['get', 'keys', 'heapify', 'heappop']);
+
+    function escapeHtmlChar(ch) {
+      if (ch === '&') return '&amp;';
+      if (ch === '<') return '&lt;';
+      if (ch === '>') return '&gt;';
+      return ch;
+    }
+
+    function isAlpha(ch) {
+      return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_';
+    }
+
+    function isDigit(ch) {
+      return ch >= '0' && ch <= '9';
+    }
+
+    function isAlnum(ch) {
+      return isAlpha(ch) || isDigit(ch);
+    }
+
+    function highlightPython(line) {
+      if (!line || line.length === 0) return '&nbsp;';
+
+      let out = '';
+      let idx = 0;
+      const len = line.length;
+
+      while (idx < len) {
+        const ch = line[idx];
+
+        // Identifier or keyword
+        if (isAlpha(ch)) {
+          let end = idx + 1;
+          while (end < len && isAlnum(line[end])) {
+            end++;
+          }
+          const word = line.slice(idx, end);
+          if (KEYWORDS.has(word)) {
+            out += '<span class="text-rose-400 font-medium">' + word + '</span>';
+          } else if (BOOLEANS.has(word)) {
+            out += '<span class="text-amber-300 font-semibold">' + word + '</span>';
+          } else if (BUILTINS.has(word)) {
+            out += '<span class="text-sky-300">' + word + '</span>';
+          } else if (METHODS.has(word)) {
+            out += '<span class="text-emerald-300">' + word + '</span>';
+          } else if (word === 'self') {
+            out += '<span class="text-orange-300 italic">' + word + '</span>';
+          } else {
+            out += '<span class="text-slate-100">' + word + '</span>';
+          }
+          idx = end;
+          continue;
+        }
+
+        // Numeric literal
+        if (isDigit(ch)) {
+          let end = idx + 1;
+          while (end < len && isDigit(line[end])) {
+            end++;
+          }
+          const numStr = line.slice(idx, end);
+          out += '<span class="text-purple-300">' + numStr + '</span>';
+          idx = end;
+          continue;
+        }
+
+        // Operators and punctuation
+        out += escapeHtmlChar(ch);
+        idx++;
+      }
+
+      return out;
+    }
+
+    // =========================================================================
+    // 3. PRESET TEST CASES
+    // =========================================================================
+    const PRESETS = {
+      valid: { hand: [1, 2, 3, 6, 2, 3, 4, 7, 8], groupSize: 3 },
+      heapTrap: { hand: [1, 2, 2, 3], groupSize: 2 },
+      missingCard: { hand: [1, 2, 4, 5], groupSize: 2 },
+      notDivisible: { hand: [1, 2, 3, 4, 5], groupSize: 3 },
+      singletons: { hand: [5, 1, 3], groupSize: 1 },
+    };
+
+    // =========================================================================
+    // 4. MIN-HEAP IMPLEMENTATION (Matches Python heapq behavior)
+    // =========================================================================
+    function heapify(arr) {
+      const a = arr.slice();
+      for (let i = Math.floor(a.length / 2) - 1; i >= 0; i--) {
+        siftDown(a, i);
+      }
+      return a;
+    }
+
+    function siftDown(a, idx) {
+      const n = a.length;
+      while (true) {
+        let smallest = idx;
+        const left = 2 * idx + 1;
+        const right = 2 * idx + 2;
+        if (left < n && a[left] < a[smallest]) smallest = left;
+        if (right < n && a[right] < a[smallest]) smallest = right;
+        if (smallest !== idx) {
+          const tmp = a[idx];
+          a[idx] = a[smallest];
+          a[smallest] = tmp;
+          idx = smallest;
+        } else {
+          break;
+        }
+      }
+    }
+
+    function heappop(arr) {
+      const a = arr.slice();
+      if (a.length === 0) return { popped: undefined, heap: a };
+      const popped = a[0];
+      const last = a.pop();
+      if (a.length > 0) {
+        a[0] = last;
+        siftDown(a, 0);
+      }
+      return { popped, heap: a };
+    }
+
+    // =========================================================================
+    // 5. EXECUTION TRACE GENERATOR
+    // =========================================================================
+    function generateTrace(handInput, groupSize) {
+      const steps = [];
+      const hand = handInput.slice();
+      const cardStates = hand.map((val, idx) => ({ id: idx, val, status: 'available' }));
+      const count = {};
+      let minH = [];
+      const completedGroups = [];
+      let activeGroup = null;
+
+      function record(line, statusType, phase, title, description, extra) {
+        const opts = extra || {};
+        steps.push({
+          line,
+          statusType,
+          phase,
+          title,
+          description,
+          hand: cardStates.map(c => ({ id: c.id, val: c.val, status: c.status })),
+          groupSize,
+          count: Object.assign({}, count),
+          minH: minH.slice(),
+          completedGroups: completedGroups.map(g => g.slice()),
+          activeGroup: activeGroup
+            ? {
+                targetStart: activeGroup.targetStart,
+                items: activeGroup.items.map(it => ({ val: it.val, status: it.status })),
+              }
+            : null,
+          vars: Object.assign(
+            {
+              groupSize: groupSize,
+              'minH[0]': minH.length > 0 ? minH[0] : '—',
+            },
+            opts.vars || {}
+          ),
+          highlightKey: opts.highlightKey !== undefined ? opts.highlightKey : null,
+          highlightHeapTop: Boolean(opts.highlightHeapTop),
+          result: opts.result !== undefined ? opts.result : null,
+        });
+      }
+
+      // Step 0: Function Entry
+      record(
+        2,
+        'info',
+        'Check',
+        'Start isNStraightHand(hand, groupSize)',
+        `Received ${hand.length} cards and groupSize = ${groupSize}. We want to partition all cards into ${Math.floor(hand.length / groupSize)} consecutive straight groups of size ${groupSize}.`
+      );
+
+      // Line 3: Divisibility check
+      const remainder = hand.length % groupSize;
+      record(
+        3,
+        'info',
+        'Check',
+        'Check if len(hand) % groupSize != 0',
+        `len(hand) = ${hand.length}, groupSize = ${groupSize}. Remainder is ${hand.length} % ${groupSize} = ${remainder}.`,
+        { vars: { 'len(hand) % groupSize': remainder } }
+      );
+
+      if (remainder !== 0) {
+        record(
+          4,
+          'error',
+          'Result',
+          'Cannot divide cards evenly — Return False',
+          `${hand.length} is not divisible by ${groupSize}, so equal groups of size ${groupSize} cannot be formed.`,
+          { result: false }
+        );
+        return steps;
+      }
+
+      // Line 6: Initialize count hash map
+      record(
+        6,
+        'info',
+        'Count',
+        'Initialize Hash Map: count = {}',
+        'Create an empty dictionary to count the frequency of each card value.'
+      );
+
+      // Lines 7-8: Populate count
+      for (let idx = 0; idx < hand.length; idx++) {
+        const n = hand[idx];
+        cardStates[idx].status = 'active';
+        record(
+          7,
+          'info',
+          'Count',
+          `Iterate hand[${idx}] → n = ${n}`,
+          `Inspecting card ${n} at index #${idx}.`,
+          { vars: { n: n }, highlightKey: n }
+        );
+
+        count[n] = 1 + (count[n] || 0);
+        record(
+          8,
+          'info',
+          'Count',
+          `Increment count[${n}] to ${count[n]}`,
+          `Updated count[${n}] = ${count[n]}.`,
+          { vars: { n: n, [`count[${n}]`]: count[n] }, highlightKey: n }
+        );
+        cardStates[idx].status = 'available';
+      }
+
+      // Line 10: minH = list(count.keys())
+      minH = Object.keys(count).map(Number);
+      record(
+        10,
+        'info',
+        'Heapify',
+        'Create list of unique keys: minH = list(count.keys())',
+        `Unique card values [${minH.join(', ')}] will form our Min-Heap.`
+      );
+
+      // Line 11: heapq.heapify(minH)
+      minH = heapify(minH);
+      record(
+        11,
+        'info',
+        'Heapify',
+        'Heapify minH in O(k) time',
+        `Rearranged minH into a Min-Heap so the smallest available card (${minH[0]}) is always at minH[0].`,
+        { highlightHeapTop: true }
+      );
+
+      // Line 12: while minH:
+      while (minH.length > 0) {
+        record(
+          12,
+          'info',
+          'Greedy Loop',
+          'Check while minH is non-empty',
+          `minH has ${minH.length} unique key(s) remaining. Smallest available card is minH[0] = ${minH[0]}.`,
+          { highlightHeapTop: true }
+        );
+
+        // Line 13: first = minH[0]
+        const first = minH[0];
+        activeGroup = {
+          targetStart: first,
+          items: Array.from({ length: groupSize }, (_, offset) => ({
+            val: first + offset,
+            status: 'pending',
+          })),
+        };
+
+        record(
+          13,
+          'info',
+          'Greedy Loop',
+          `Start straight at first = minH[0] = ${first}`,
+          `Since ${first} is the smallest remaining card, any straight containing it must span [${first} .. ${first + groupSize - 1}].`,
+          { vars: { first: first }, highlightHeapTop: true }
+        );
+
+        // Line 15: for i in range(first, first + groupSize):
+        for (let offset = 0; offset < groupSize; offset++) {
+          const i = first + offset;
+
+          record(
+            15,
+            'info',
+            'Greedy Loop',
+            `Inner loop i = ${i} (range ${first} to ${first + groupSize - 1})`,
+            `Checking consecutive card ${i} for the current straight group.`,
+            {
+              vars: {
+                first: first,
+                i: i,
+                [`count[${i}]`]: Object.prototype.hasOwnProperty.call(count, i) ? count[i] : 'missing',
+              },
+              highlightKey: i,
+            }
+          );
+
+          // Line 16: if i not in count:
+          const existsAndAvailable = Object.prototype.hasOwnProperty.call(count, i) && count[i] > 0;
+          record(
+            16,
+            existsAndAvailable ? 'info' : 'error',
+            'Greedy Loop',
+            `Check if ${i} not in count`,
+            existsAndAvailable
+              ? `Card ${i} is present in count with frequency ${count[i]}.`
+              : `Card ${i} is NOT in count! Cannot complete straight [${first} .. ${first + groupSize - 1}].`,
+            {
+              vars: {
+                first: first,
+                i: i,
+                [`count[${i}]`]: existsAndAvailable ? count[i] : 'missing',
+              },
+              highlightKey: i,
+            }
+          );
+
+          if (!existsAndAvailable) {
+            activeGroup.items[offset].status = 'error';
+            record(
+              17,
+              'error',
+              'Result',
+              `Missing card ${i} — Return False`,
+              `Failed to find consecutive card ${i} needed for group starting at ${first}. Returning False.`,
+              { vars: { first: first, i: i }, result: false }
+            );
+            return steps;
+          }
+
+          // Line 18: count[i] -= 1
+          count[i] -= 1;
+          activeGroup.items[offset].status = 'filled';
+
+          const cardObj = cardStates.find(c => c.val === i && c.status === 'available');
+          if (cardObj) cardObj.status = 'active';
+
+          record(
+            18,
+            'info',
+            'Greedy Loop',
+            `Decrement count[${i}] -= 1 (now ${count[i]})`,
+            `Used one copy of ${i} in the current straight. Remaining count[${i}] = ${count[i]}.`,
+            { vars: { first: first, i: i, [`count[${i}]`]: count[i] }, highlightKey: i }
+          );
+
+          if (cardObj) cardObj.status = 'grouped';
+
+          // Line 19: if count[i] == 0:
+          const becameZero = count[i] === 0;
+          record(
+            19,
+            'info',
+            'Greedy Loop',
+            `Check if count[${i}] == 0`,
+            becameZero
+              ? `count[${i}] reached 0! Card ${i} is depleted and must be popped from minH.`
+              : `count[${i}] is ${count[i]} (> 0), so ${i} remains in minH for subsequent straights.`,
+            { vars: { first: first, i: i, [`count[${i}]`]: count[i] }, highlightKey: i }
+          );
+
+          if (becameZero) {
+            // Line 20: if i != minH[0]:
+            const isHeapTop = i === minH[0];
+            record(
+              20,
+              isHeapTop ? 'info' : 'error',
+              'Greedy Loop',
+              `Check if i != minH[0] (${i} vs ${minH[0]})`,
+              isHeapTop
+                ? `Valid! ${i} equals minH[0], so popping the root keeps the heap consistent.`
+                : `TRAP CAUGHT! count[${i}] hit 0, but minH[0] is ${minH[0]} (which still has count[${minH[0]}] = ${count[minH[0]]} > 0). A later straight starting at ${minH[0]} will fail because ${i} is now exhausted!`,
+              {
+                vars: { first: first, i: i, [`count[${i}]`]: 0 },
+                highlightHeapTop: true,
+                highlightKey: i,
+              }
+            );
+
+            if (!isHeapTop) {
+              record(
+                21,
+                'error',
+                'Result',
+                `i (${i}) != minH[0] (${minH[0]}) — Return False`,
+                `Because smaller card ${minH[0]} still remains in the heap while ${i} ran out, a valid partition is impossible. Returning False.`,
+                { vars: { first: first, i: i }, result: false }
+              );
+              return steps;
+            }
+
+            // Line 22: heapq.heappop(minH)
+            const popRes = heappop(minH);
+            minH = popRes.heap;
+
+            record(
+              22,
+              'info',
+              'Greedy Loop',
+              `heapq.heappop(minH) → popped ${popRes.popped}`,
+              `Popped ${popRes.popped} from minH. ${minH.length > 0 ? `New minH[0] is ${minH[0]}.` : 'minH is now empty!'}`,
+              { vars: { first: first, i: i, [`count[${i}]`]: 0 }, highlightHeapTop: true, highlightKey: i }
+            );
+          }
+        }
+
+        // Completed straight group
+        completedGroups.push(activeGroup.items.map(it => it.val));
+        activeGroup = null;
+      }
+
+      // Final while check
+      record(
+        12,
+        'info',
+        'Greedy Loop',
+        'minH is empty — exit while loop',
+        'All cards have been successfully grouped into consecutive straights.'
+      );
+
+      // Line 23: return True
+      record(
+        23,
+        'success',
+        'Result',
+        'All straights formed — Return True!',
+        `Successfully partitioned all ${hand.length} cards into ${completedGroups.length} straight group(s) of size ${groupSize}.`,
+        { result: true }
+      );
+
+      return steps;
+    }
+
+    // =========================================================================
+    // 6. UI STATE & RENDERING
+    // =========================================================================
+    let traceSteps = [];
+    let currentStepIdx = 0;
+    let isPlaying = false;
+    let timerId = null;
+    let speedMultiplier = 1.0;
+
+    function getStepDelayMs() {
+      return Math.round(800 / speedMultiplier);
+    }
+
+    function renderCodePanel() {
+      const codeContainer = document.getElementById('codeContainer');
+      if (!codeContainer) return;
+
+      codeContainer.innerHTML = PYTHON_LINES.map(line => {
+        const indentPx = line.indent * 20;
+        return (
+          '<div id="code-line-' + line.num + '" class="code-line px-3 py-0.5 flex items-center gap-3">' +
+            '<span class="w-6 text-right text-slate-600 select-none shrink-0">' + line.num + '</span>' +
+            '<pre class="font-mono whitespace-pre" style="padding-left: ' + indentPx + 'px">' + highlightPython(line.text) + '</pre>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderHeapTree(minH, highlightTop) {
+      const heapTreeSvg = document.getElementById('heapTreeSvg');
+      if (!heapTreeSvg) return;
+
+      if (!minH || minH.length === 0) {
+        heapTreeSvg.setAttribute('viewBox', '0 0 360 120');
+        heapTreeSvg.innerHTML =
+          '<text x="180" y="60" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="12">' +
+            'minH is empty []' +
+          '</text>';
+        return;
+      }
+
+      const width = 360;
+      const levelHeight = 44;
+      const positions = [];
+
+      minH.forEach((val, idx) => {
+        const level = Math.floor(Math.log2(idx + 1));
+        const levelStart = Math.pow(2, level) - 1;
+        const posInLevel = idx - levelStart;
+        const nodesInLevel = Math.pow(2, level);
+        const sliceWidth = width / nodesInLevel;
+        const x = sliceWidth * (posInLevel + 0.5);
+        const y = 22 + level * levelHeight;
+        positions.push({ idx, val, x, y });
+      });
+
+      let edgesSvg = '';
+      positions.forEach(node => {
+        if (node.idx > 0) {
+          const parentIdx = Math.floor((node.idx - 1) / 2);
+          const parent = positions[parentIdx];
+          edgesSvg += '<line x1="' + parent.x + '" y1="' + parent.y + '" x2="' + node.x + '" y2="' + node.y + '" stroke="#334155" stroke-width="2" />';
+        }
+      });
+
+      let nodesSvg = '';
+      positions.forEach(node => {
+        const isRoot = node.idx === 0;
+        const fill = isRoot ? (highlightTop ? '#f59e0b' : '#d97706') : '#1e293b';
+        const stroke = isRoot ? '#fde68a' : '#475569';
+        const textFill = isRoot ? '#0f172a' : '#f1f5f9';
+
+        nodesSvg +=
+          '<g transform="translate(' + node.x + ', ' + node.y + ')">' +
+            '<circle r="15" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" />' +
+            '<text dy="4" text-anchor="middle" fill="' + textFill + '" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">' +
+              node.val +
+            '</text>' +
+          '</g>';
+      });
+
+      const totalHeight = Math.max(125, (Math.floor(Math.log2(minH.length)) + 1) * levelHeight + 16);
+      heapTreeSvg.setAttribute('viewBox', '0 0 ' + width + ' ' + totalHeight);
+      heapTreeSvg.innerHTML = edgesSvg + nodesSvg;
+    }
+
+    function renderStep(idx) {
+      const step = traceSteps[idx];
+      if (!step) return;
+
+      // 1. Step Counter, Slider & Phase Badge (1-indexed display: Step 1 / N)
+      const stepCounter = document.getElementById('stepCounter');
+      const stepSlider = document.getElementById('stepSlider');
+      const phaseBadge = document.getElementById('phaseBadge');
+
+      stepCounter.textContent = (idx + 1) + ' / ' + traceSteps.length;
+      stepSlider.max = Math.max(0, traceSteps.length - 1);
+      stepSlider.value = idx;
+      phaseBadge.textContent = step.phase;
+
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').disabled = idx === traceSteps.length - 1;
+
+      // 2. Highlight active Python line
+      document.querySelectorAll('.code-line').forEach(el => {
+        el.classList.remove('active', 'error-line', 'success-line');
+      });
+      const activeEl = document.getElementById('code-line-' + step.line);
+      if (activeEl) {
+        if (step.statusType === 'error') activeEl.classList.add('error-line');
+        else if (step.statusType === 'success') activeEl.classList.add('success-line');
+        else activeEl.classList.add('active');
+        activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      // 3. Local Variables Inspector
+      const variablesStrip = document.getElementById('variablesStrip');
+      variablesStrip.innerHTML = Object.entries(step.vars)
+        .map(([k, v]) =>
+          '<div class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 flex items-center gap-1.5">' +
+            '<span class="text-slate-400">' + k + ':</span>' +
+            '<span class="text-sky-300 font-semibold">' + v + '</span>' +
+          '</div>'
+        )
+        .join('');
+
+      // 4. Execution Step Banner
+      const explanationCard = document.getElementById('explanationCard');
+      const statusIcon = document.getElementById('statusIcon');
+      const stepTitle = document.getElementById('stepTitle');
+      const stepDescription = document.getElementById('stepDescription');
+      const returnBadge = document.getElementById('returnBadge');
+
+      stepTitle.textContent = step.title;
+      stepDescription.textContent = step.description;
+
+      explanationCard.className = 'rounded-2xl p-4 shadow-xl transition-colors border ';
+      statusIcon.className = 'w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 font-mono font-bold text-sm ';
+
+      if (step.statusType === 'error') {
+        explanationCard.className += 'bg-rose-950/35 border-rose-500/40';
+        statusIcon.className += 'bg-rose-500/20 text-rose-400 border-rose-500/40';
+        statusIcon.textContent = '!';
+      } else if (step.statusType === 'success') {
+        explanationCard.className += 'bg-emerald-950/35 border-emerald-500/40';
+        statusIcon.className += 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+        statusIcon.textContent = '✓';
+      } else {
+        explanationCard.className += 'bg-slate-900 border-slate-800';
+        statusIcon.className += 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+        statusIcon.textContent = 'i';
+      }
+
+      if (step.result !== null) {
+        returnBadge.classList.remove('hidden');
+        if (step.result === true) {
+          returnBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          returnBadge.textContent = 'return True';
+        } else {
+          returnBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          returnBadge.textContent = 'return False';
+        }
+      } else {
+        returnBadge.classList.add('hidden');
+      }
+
+      // 5. Input Hand Cards
+      const handCardsContainer = document.getElementById('handCardsContainer');
+      const handMeta = document.getElementById('handMeta');
+      const groupedCount = step.hand.filter(c => c.status === 'grouped').length;
+      handMeta.textContent = '(' + groupedCount + '/' + step.hand.length + ' grouped)';
+      handCardsContainer.innerHTML = step.hand
+        .map(c => {
+          let cls = 'bg-slate-800 border-slate-700 text-slate-100';
+          if (c.status === 'active') {
+            cls = 'bg-sky-500/25 border-sky-400 text-sky-200 ring-2 ring-sky-400/40 scale-105';
+          } else if (c.status === 'grouped') {
+            cls = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300/70 opacity-65';
+          }
+          return (
+            '<div class="w-10 h-12 rounded-xl border flex flex-col items-center justify-center font-mono transition-all ' + cls + '">' +
+              '<span class="text-sm font-bold">' + c.val + '</span>' +
+              '<span class="text-[9px] text-slate-400">#' + c.id + '</span>' +
+            '</div>'
+          );
+        })
+        .join('');
+
+      // 6. Hash Map (count)
+      const hashMapContainer = document.getElementById('hashMapContainer');
+      const keys = Object.keys(step.count).map(Number).sort((a, b) => a - b);
+      if (keys.length === 0) {
+        hashMapContainer.innerHTML =
+          '<div class="col-span-full flex items-center justify-center text-xs font-mono text-slate-500 py-8">' +
+            'count = {} (empty)' +
+          '</div>';
+      } else {
+        hashMapContainer.innerHTML = keys
+          .map(k => {
+            const val = step.count[k];
+            const isHighlighted = step.highlightKey === k;
+            const isZero = val === 0;
+            let cardStyle = 'bg-slate-950 border-slate-800';
+            if (isZero) {
+              cardStyle = 'bg-rose-950/30 border-rose-500/40 opacity-50';
+            } else if (isHighlighted) {
+              cardStyle = 'bg-sky-950/40 border-sky-400/70 ring-1 ring-sky-400/40';
+            }
+            return (
+              '<div class="rounded-xl border p-2.5 flex flex-col items-center justify-center font-mono transition-all ' + cardStyle + '">' +
+                '<span class="text-[11px] text-slate-400">card ' + k + '</span>' +
+                '<span class="text-lg font-bold ' + (isZero ? 'text-rose-400' : 'text-sky-300') + '">' + val + '</span>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      // 7. Min-Heap Tree & Array Backing
+      renderHeapTree(step.minH, step.highlightHeapTop);
+      const heapArrayContainer = document.getElementById('heapArrayContainer');
+      if (step.minH.length === 0) {
+        heapArrayContainer.innerHTML = '<span class="text-xs font-mono text-slate-500">[]</span>';
+      } else {
+        heapArrayContainer.innerHTML = step.minH
+          .map((val, i) =>
+            '<div class="px-2.5 py-1 rounded-lg font-mono text-xs font-semibold border ' +
+              (i === 0
+                ? 'bg-amber-500/20 border-amber-400/60 text-amber-300'
+                : 'bg-slate-950 border-slate-800 text-slate-300') + '">' +
+              (i === 0 ? '<span class="text-[10px] opacity-75 mr-1">min:</span>' : '') + val +
+            '</div>'
+          )
+          .join('');
+      }
+
+      // 8. Straight Groups Builder
+      const groupsContainer = document.getElementById('groupsContainer');
+      const groupSizeDisplay = document.getElementById('groupSizeDisplay');
+      const groupProgressText = document.getElementById('groupProgressText');
+
+      groupSizeDisplay.textContent = step.groupSize;
+      const totalExpectedGroups = Math.floor(step.hand.length / step.groupSize);
+      groupProgressText.textContent = step.completedGroups.length + ' / ' + totalExpectedGroups + ' groups formed';
+
+      const groupCardsHtml = [];
+
+      step.completedGroups.forEach((grp, gIdx) => {
+        groupCardsHtml.push(
+          '<div class="rounded-xl bg-emerald-950/25 border border-emerald-500/40 p-3 animate-pop">' +
+            '<div class="flex items-center justify-between text-[11px] font-mono text-emerald-300 mb-2">' +
+              '<span>Group #' + (gIdx + 1) + '</span>' +
+              '<span>Complete ✓</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5">' +
+              grp.map(v =>
+                '<div class="flex-1 h-9 rounded-lg bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center font-mono font-bold text-sm text-emerald-200">' +
+                  v +
+                '</div>'
+              ).join('') +
+            '</div>' +
+          '</div>'
+        );
+      });
+
+      if (step.activeGroup) {
+        const gIdx = step.completedGroups.length + 1;
+        groupCardsHtml.push(
+          '<div class="rounded-xl bg-sky-950/25 border border-sky-500/50 p-3">' +
+            '<div class="flex items-center justify-between text-[11px] font-mono text-sky-300 mb-2">' +
+              '<span>Group #' + gIdx + ' (Building)</span>' +
+              '<span>first = ' + step.activeGroup.targetStart + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5">' +
+              step.activeGroup.items.map(item => {
+                if (item.status === 'filled') {
+                  return '<div class="flex-1 h-9 rounded-lg bg-sky-500/25 border border-sky-400 flex items-center justify-center font-mono font-bold text-sm text-sky-200 animate-pop">' + item.val + '</div>';
+                } else if (item.status === 'error') {
+                  return '<div class="flex-1 h-9 rounded-lg bg-rose-500/25 border border-rose-500 flex items-center justify-center font-mono font-bold text-sm text-rose-300 animate-pop">' + item.val + '?</div>';
+                } else {
+                  return '<div class="flex-1 h-9 rounded-lg bg-slate-950/80 border border-dashed border-slate-700 flex items-center justify-center font-mono text-xs text-slate-500">' + item.val + '</div>';
+                }
+              }).join('') +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      if (groupCardsHtml.length === 0) {
+        groupsContainer.innerHTML =
+          '<div class="col-span-full rounded-xl border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500 font-mono">' +
+            'No groups started yet. Once minH is built, groups of size ' + step.groupSize + ' will appear here.' +
+          '</div>';
+      } else {
+        groupsContainer.innerHTML = groupCardsHtml.join('');
+      }
+    }
+
+    // =========================================================================
+    // 7. PLAYBACK CONTROLS & INITIALIZATION
+    // =========================================================================
+    function pause() {
+      isPlaying = false;
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      document.getElementById('playIcon').classList.remove('hidden');
+      document.getElementById('pauseIcon').classList.add('hidden');
+      document.getElementById('playPauseText').textContent = 'Play';
+    }
+
+    function play() {
+      if (currentStepIdx >= traceSteps.length - 1) {
+        currentStepIdx = 0;
+      }
+      isPlaying = true;
+      document.getElementById('playIcon').classList.add('hidden');
+      document.getElementById('pauseIcon').classList.remove('hidden');
+      document.getElementById('playPauseText').textContent = 'Pause';
+
+      timerId = setInterval(() => {
+        if (currentStepIdx < traceSteps.length - 1) {
+          currentStepIdx++;
+          renderStep(currentStepIdx);
+        } else {
+          pause();
+        }
+      }, getStepDelayMs());
+    }
+
+    function loadSimulation(hand, groupSize) {
+      pause();
+      document.getElementById('handInput').value = hand.join(', ');
+      document.getElementById('groupSizeInput').value = groupSize;
+      traceSteps = generateTrace(hand, groupSize);
+      currentStepIdx = 0;
+      renderStep(0);
+    }
+
+    function init() {
+      renderCodePanel();
+      loadSimulation(PRESETS.valid.hand, PRESETS.valid.groupSize);
+    }
+
+    // Wire up UI events
+    document.getElementById('playPauseBtn').addEventListener('click', () => {
+      if (isPlaying) pause();
+      else play();
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      pause();
+      if (currentStepIdx < traceSteps.length - 1) {
+        currentStepIdx++;
+        renderStep(currentStepIdx);
+      }
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      pause();
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderStep(currentStepIdx);
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      pause();
+      currentStepIdx = 0;
+      renderStep(0);
+    });
+
+    document.getElementById('stepSlider').addEventListener('input', e => {
+      pause();
+      currentStepIdx = Number(e.target.value);
+      renderStep(currentStepIdx);
+    });
+
+    // Speed buttons (0.5x, 1.0x, 1.5x, 2.0x)
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        speedMultiplier = parseFloat(btn.getAttribute('data-speed')) || 1.0;
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.className = 'speed-btn px-2 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition';
+        });
+        btn.className = 'speed-btn px-2 py-1 rounded-lg text-xs font-mono bg-sky-600 text-white font-semibold transition';
+
+        if (isPlaying) {
+          pause();
+          play();
+        }
+      });
+    });
+
+    // Preset dropdown
+    document.getElementById('presetSelect').addEventListener('change', e => {
+      const key = e.target.value;
+      if (key === 'custom') {
+        document.getElementById('customInputBar').classList.remove('hidden');
+        return;
+      }
+      const preset = PRESETS[key];
+      if (preset) {
+        loadSimulation(preset.hand, preset.groupSize);
+      }
+    });
+
+    // Custom Input toggle & apply
+    document.getElementById('toggleCustomBtn').addEventListener('click', () => {
+      document.getElementById('customInputBar').classList.toggle('hidden');
+    });
+
+    document.getElementById('applyInputBtn').addEventListener('click', () => {
+      const rawHand = document.getElementById('handInput').value;
+      const groupSize = parseInt(document.getElementById('groupSizeInput').value, 10);
+      const errEl = document.getElementById('inputErrorMsg');
+
+      const parsedHand = rawHand
+        .split(',')
+        .map(s => s.trim())
+        .filter(s => s !== '')
+        .map(Number);
+
+      if (
+        parsedHand.length === 0 ||
+        parsedHand.length > 30 ||
+        parsedHand.some(n => !Number.isInteger(n)) ||
+        !Number.isInteger(groupSize) ||
+        groupSize < 1
+      ) {
+        errEl.textContent = 'Enter 1–30 valid integers for hand and a positive integer for groupSize.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      document.getElementById('presetSelect').value = 'custom';
+      loadSimulation(parsedHand, groupSize);
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (isPlaying) pause();
+        else play();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        pause();
+        if (currentStepIdx < traceSteps.length - 1) {
+          currentStepIdx++;
+          renderStep(currentStepIdx);
+        }
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        pause();
+        if (currentStepIdx > 0) {
+          currentStepIdx--;
+          renderStep(currentStepIdx);
+        }
+      } else if (e.key === 'r' || e.key === 'R') {
+        pause();
+        currentStepIdx = 0;
+        renderStep(0);
+      }
+    });
+
+    // Run immediately and also ensure DOMContentLoaded safety
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
