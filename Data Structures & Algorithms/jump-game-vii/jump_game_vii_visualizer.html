@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode 1871: Jump Game VII Visualizer</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-2: #192440;
+      --border: #28385e;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #c084fc;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0e1529;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: var(--sans);
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #1f2d52;
+    }
+
+    button.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 24px 36px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .inputs-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr 120px 120px auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 850px) {
+      .inputs-bar { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-info {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .banner {
+      background: var(--panel-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+    }
+
+    .banner.success {
+      border-left-color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .banner.fail {
+      border-left-color: var(--red);
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .tape-scroll {
+      overflow-x: auto;
+      padding: 14px 4px 10px;
+    }
+
+    .tape {
+      display: flex;
+      gap: 8px;
+      min-width: max-content;
+    }
+
+    .cell-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 56px;
+      gap: 4px;
+    }
+
+    .idx-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .cell {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      position: relative;
+      transition: 0.18s ease;
+    }
+
+    .cell.one {
+      color: #64748b;
+      background: #0d1324;
+      border-color: #1e293b;
+    }
+
+    .cell.in-window {
+      border-color: var(--accent);
+      background: rgba(96, 165, 250, 0.12);
+    }
+
+    .cell.skipped-zone {
+      background: rgba(148, 163, 184, 0.08);
+      border-style: dashed;
+    }
+
+    .cell.queued {
+      border-color: var(--green);
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--green);
+    }
+
+    .cell.current-i {
+      border-color: var(--amber);
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--amber);
+      transform: translateY(-3px);
+    }
+
+    .cell.scan-j {
+      box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.55);
+      border-color: var(--purple);
+    }
+
+    .tags {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 36px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .tag.i { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
+    .tag.j { background: rgba(192, 132, 252, 0.25); color: var(--purple); }
+    .tag.f { background: rgba(248, 113, 113, 0.2); color: var(--red); }
+    .tag.q { background: rgba(52, 211, 153, 0.2); color: var(--green); }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .vars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .var-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+    }
+
+    .var-box .k {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .var-box .v {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .queue-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .queue-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 30px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .q-pill {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+
+    pre.code {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    .hl {
+      background: rgba(96, 165, 250, 0.2);
+      display: block;
+      margin: 0 -12px;
+      padding: 0 12px;
+      border-left: 3px solid var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LeetCode 1871: Jump Game VII — BFS + <code>farthest</code> Pointer Visualizer</h1>
+    <div class="presets">
+      <button onclick="loadPreset(1)">Example 1: True ("011010")</button>
+      <button onclick="loadPreset(2)">Example 2: False ("01101110")</button>
+      <button onclick="loadPreset(3)">Overlap Pruning ("0000000")</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="inputs-bar">
+      <div>
+        <label for="sInput">Binary String <code>s</code></label>
+        <input id="sInput" type="text" value="011010" />
+      </div>
+      <div>
+        <label for="minInput">minJump</label>
+        <input id="minInput" type="number" min="1" max="20" value="2" />
+      </div>
+      <div>
+        <label for="maxInput">maxJump</label>
+        <input id="maxInput" type="number" min="1" max="20" value="3" />
+      </div>
+      <div>
+        <button class="primary" onclick="rebuildSimulation()">Load & Run</button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="btn-group">
+        <button id="firstBtn" onclick="goTo(0)">|&lt;&lt;</button>
+        <button id="prevBtn" onclick="goTo(stepIdx - 1)">&lt; Prev</button>
+        <button id="playBtn" class="primary" onclick="togglePlay()">Play</button>
+        <button id="nextBtn" onclick="goTo(stepIdx + 1)">Next &gt;</button>
+        <button id="lastBtn" onclick="goTo(steps.length - 1)">&gt;&gt;|</button>
+      </div>
+      <div class="btn-group">
+        <label style="margin:0;">Speed</label>
+        <select id="speedSelect" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;">
+          <option value="1100">0.5x</option>
+          <option value="650" selected>1x</option>
+          <option value="280">2x</option>
+        </select>
+      </div>
+      <div class="step-info" id="stepCounter">Step 0 / 0</div>
+    </div>
+
+    <div class="banner" id="narration">Loading...</div>
+
+    <div class="card">
+      <h2>
+        <span>String Indices & Jump Window</span>
+        <span id="windowBadge" style="font-family:var(--mono);font-size:0.8rem;color:var(--muted);">—</span>
+      </h2>
+      <div class="legend">
+        <span><span class="swatch" style="background:rgba(251,191,36,0.25);border:1px solid var(--amber);"></span>Popped index <code>i</code></span>
+        <span><span class="swatch" style="background:rgba(96,165,250,0.18);border:1px solid var(--accent);"></span>Active scan range <code>[start, end]</code></span>
+        <span><span class="swatch" style="background:rgba(52,211,153,0.2);border:1px solid var(--green);"></span>Reachable / In <code>q</code></span>
+        <span><span class="swatch" style="background:transparent;border:2px solid var(--purple);"></span>Scanning <code>j</code></span>
+      </div>
+      <div class="tape-scroll">
+        <div class="tape" id="tapeContainer"></div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="card">
+        <h2>Local Variables & BFS Queue</h2>
+        <div class="vars-grid">
+          <div class="var-box">
+            <div class="k">Current <code>i</code></div>
+            <div class="v" id="varI">—</div>
+          </div>
+          <div class="var-box">
+            <div class="k"><code>start</code></div>
+            <div class="v" id="varStart">—</div>
+          </div>
+          <div class="var-box">
+            <div class="k"><code>farthest</code></div>
+            <div class="v" id="varFarthest">0</div>
+          </div>
+          <div class="var-box">
+            <div class="k"><code>i + minJump</code></div>
+            <div class="v" id="varMinR">—</div>
+          </div>
+          <div class="var-box">
+            <div class="k"><code>i + maxJump</code></div>
+            <div class="v" id="varMaxR">—</div>
+          </div>
+          <div class="var-box">
+            <div class="k">Scanning <code>j</code></div>
+            <div class="v" id="varJ">—</div>
+          </div>
+        </div>
+
+        <div class="queue-box">
+          <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--muted);">
+            Queue <code>q</code> (Front → Back)
+          </div>
+          <div class="queue-pills" id="queueView"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Python Code Reference (O(n) BFS)</h2>
+        <pre class="code"><span id="ln-1">class Solution:</span>
+<span id="ln-2">    def canReach(self, s: str, minJump: int, maxJump: int) -> bool:</span>
+<span id="ln-3">        q, farthest = deque([0]), 0</span>
+<span id="ln-4">        while q:</span>
+<span id="ln-5">            i = q.popleft()</span>
+<span id="ln-6">            start = max(i + minJump, farthest + 1)</span>
+<span id="ln-7">            for j in range(start, min(i + maxJump + 1, len(s))):</span>
+<span id="ln-8">                if s[j] == "0":</span>
+<span id="ln-9">                    q.append(j)</span>
+<span id="ln-10">                    if j == len(s) - 1:</span>
+<span id="ln-11">                        return True</span>
+<span id="ln-12">            farthest = i + maxJump</span>
+<span id="ln-13">        return False</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let steps = [];
+    let stepIdx = 0;
+    let timer = null;
+    let currentData = { s: "011010", minJump: 2, maxJump: 3 };
+
+    function loadPreset(n) {
+      const sEl = document.getElementById("sInput");
+      const minEl = document.getElementById("minInput");
+      const maxEl = document.getElementById("maxInput");
+      if (n === 1) {
+        sEl.value = "011010";
+        minEl.value = 2;
+        maxEl.value = 3;
+      } else if (n === 2) {
+        sEl.value = "01101110";
+        minEl.value = 2;
+        maxEl.value = 3;
+      } else {
+        sEl.value = "0000000";
+        minEl.value = 2;
+        maxEl.value = 4;
+      }
+      rebuildSimulation();
+    }
+
+    function buildSteps(s, minJump, maxJump) {
+      const recorded = [];
+      const n = s.length;
+      const q = [0];
+      const reachable = new Set([0]);
+      let farthest = 0;
+
+      function snap(i, start, end, j, line, text, status = "") {
+        recorded.push({
+          i,
+          start,
+          end,
+          j,
+          farthest,
+          q: [...q],
+          reachable: Array.from(reachable),
+          line,
+          text,
+          status
+        });
+      }
+
+      snap(null, null, null, null, 3,
+        `Initialize queue q = [0] and farthest = 0. Target is last index ${n - 1}.`);
+
+      if (s[0] !== "0") {
+        snap(null, null, null, null, 13,
+          `s[0] is '${s[0]}' (must be '0'). Return False.`, "fail");
+        return recorded;
+      }
+
+      while (q.length > 0) {
+        const i = q.shift();
+        snap(i, null, null, null, 5,
+          `Popped i = ${i} from front of queue q.`);
+
+        const rawMin = i + minJump;
+        const start = Math.max(rawMin, farthest + 1);
+        const endExclusive = Math.min(i + maxJump + 1, n);
+        const endInclusive = endExclusive - 1;
+
+        if (start > endInclusive) {
+          snap(i, start, endInclusive, null, 6,
+            `start = max(${i} + ${minJump}, ${farthest} + 1) = ${start} > end (${endInclusive}). All indices in [${rawMin}, ${Math.min(i + maxJump, n - 1)}] were already checked!`);
+        } else {
+          snap(i, start, endInclusive, null, 6,
+            `Compute start = max(${i} + ${minJump}, ${farthest} + 1) = ${start}. Scanning j in [${start} .. ${endInclusive}] (skipping <= farthest=${farthest}).`);
+        }
+
+        for (let j = start; j < endExclusive; j++) {
+          if (s[j] === "0") {
+            q.push(j);
+            reachable.add(j);
+            if (j === n - 1) {
+              snap(i, start, endInclusive, j, 11,
+                `s[${j}] == "0" and j == len(s) - 1 (${n - 1})! Reached the end → Return True!`, "success");
+              return recorded;
+            } else {
+              snap(i, start, endInclusive, j, 9,
+                `s[${j}] == "0" → Valid landing spot! Appended ${j} to queue q.`);
+            }
+          } else {
+            snap(i, start, endInclusive, j, 8,
+              `s[${j}] == "1" → Blocked, skip index ${j}.`);
+          }
+        }
+
+        farthest = Math.max(farthest, i + maxJump);
+        snap(i, start, endInclusive, null, 12,
+          `Updated farthest = i + maxJump = ${i} + ${maxJump} = ${i + maxJump} so future pops don't re-scan indices ≤ ${i + maxJump}.`);
+      }
+
+      snap(null, null, null, null, 13,
+        `Queue q is empty and index ${n - 1} was never reached → Return False.`, "fail");
+      return recorded;
+    }
+
+    function rebuildSimulation() {
+      stopPlay();
+      const s = (document.getElementById("sInput").value || "").trim();
+      const minJump = Math.max(1, parseInt(document.getElementById("minInput").value || "1", 10));
+      const maxJump = Math.max(minJump, parseInt(document.getElementById("maxInput").value || "1", 10));
+
+      if (!/^[01]+$/.test(s)) {
+        alert("Please enter a valid binary string containing only '0' and '1'.");
+        return;
+      }
+
+      document.getElementById("minInput").value = minJump;
+      document.getElementById("maxInput").value = maxJump;
+      currentData = { s, minJump, maxJump };
+      steps = buildSteps(s, minJump, maxJump);
+      stepIdx = 0;
+      render();
+    }
+
+    function render() {
+      if (!steps.length) return;
+      const st = steps[stepIdx];
+      const { s, minJump, maxJump } = currentData;
+
+      document.getElementById("stepCounter").textContent = `Step ${stepIdx + 1} / ${steps.length}`;
+      document.getElementById("firstBtn").disabled = stepIdx === 0;
+      document.getElementById("prevBtn").disabled = stepIdx === 0;
+      document.getElementById("nextBtn").disabled = stepIdx === steps.length - 1;
+      document.getElementById("lastBtn").disabled = stepIdx === steps.length - 1;
+
+      const banner = document.getElementById("narration");
+      banner.className = `banner ${st.status || ""}`;
+      banner.textContent = st.text;
+
+      document.getElementById("varI").textContent = st.i !== null ? st.i : "—";
+      document.getElementById("varStart").textContent = st.start !== null ? st.start : "—";
+      document.getElementById("varFarthest").textContent = st.farthest;
+      document.getElementById("varMinR").textContent = st.i !== null ? (st.i + minJump) : "—";
+      document.getElementById("varMaxR").textContent = st.i !== null ? (st.i + maxJump) : "—";
+      document.getElementById("varJ").textContent = st.j !== null ? st.j : "—";
+
+      document.getElementById("windowBadge").textContent =
+        st.i !== null
+          ? `Jump range from i=${st.i}: [${st.i + minJump}, ${st.i + maxJump}] | farthest=${st.farthest}`
+          : `n = ${s.length}, minJump = ${minJump}, maxJump = ${maxJump}`;
+
+      const qSet = new Set(st.q);
+      const reachSet = new Set(st.reachable);
+
+      let tapeHtml = "";
+      for (let idx = 0; idx < s.length; idx++) {
+        const ch = s[idx];
+        const classes = ["cell"];
+        if (ch === "1") classes.push("one");
+        if (st.start !== null && st.end !== null && idx >= st.start && idx <= st.end) {
+          classes.push("in-window");
+        }
+        if (reachSet.has(idx)) classes.push("queued");
+        if (st.i === idx) classes.push("current-i");
+        if (st.j === idx) classes.push("scan-j");
+
+        const tags = [];
+        if (st.i === idx) tags.push(`<span class="tag i">i</span>`);
+        if (st.j === idx) tags.push(`<span class="tag j">j</span>`);
+        if (st.farthest === idx) tags.push(`<span class="tag f">farthest</span>`);
+        if (qSet.has(idx) && st.i !== idx) tags.push(`<span class="tag q">in q</span>`);
+
+        tapeHtml += `
+          <div class="cell-col">
+            <div class="idx-label">${idx}</div>
+            <div class="${classes.join(" ")}">${ch}</div>
+            <div class="tags">${tags.join("")}</div>
+          </div>`;
+      }
+      document.getElementById("tapeContainer").innerHTML = tapeHtml;
+
+      const qBox = document.getElementById("queueView");
+      qBox.innerHTML = st.q.length
+        ? st.q.map(idx => `<span class="q-pill">${idx}</span>`).join("")
+        : `<span style="color:var(--muted);font-family:var(--mono);font-size:0.85rem;">[] (empty)</span>`;
+
+      for (let ln = 1; ln <= 13; ln++) {
+        const el = document.getElementById(`ln-${ln}`);
+        if (el) el.className = st.line === ln ? "hl" : "";
+      }
+    }
+
+    function goTo(idx) {
+      stopPlay();
+      stepIdx = Math.max(0, Math.min(steps.length - 1, idx));
+      render();
+    }
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      document.getElementById("playBtn").textContent = "Play";
+    }
+
+    function togglePlay() {
+      if (timer) {
+        stopPlay();
+        return;
+      }
+      if (stepIdx >= steps.length - 1) stepIdx = 0;
+      document.getElementById("playBtn").textContent = "Pause";
+      const delay = Number(document.getElementById("speedSelect").value);
+      timer = setInterval(() => {
+        if (stepIdx < steps.length - 1) {
+          stepIdx++;
+          render();
+        } else {
+          stopPlay();
+        }
+      }, delay);
+    }
+
+    loadPreset(1);
+  </script>
+</body>
+</html>
