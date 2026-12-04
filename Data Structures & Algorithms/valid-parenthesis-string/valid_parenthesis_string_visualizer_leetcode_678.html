@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valid Parenthesis String (LeetCode 678) — Algorithm Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#0b0e14',
+              900: '#111622',
+              850: '#161c2c',
+              800: '#1e2638',
+              700: '#2a354d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+    .code-line.active {
+      background-color: rgba(56, 189, 248, 0.14);
+      border-left-color: #38bdf8;
+    }
+    .code-line.active-warn {
+      background-color: rgba(245, 158, 11, 0.16);
+      border-left-color: #f59e0b;
+    }
+    .code-line.active-fail {
+      background-color: rgba(244, 63, 94, 0.18);
+      border-left-color: #f43f5e;
+    }
+    .code-line.active-success {
+      background-color: rgba(16, 185, 129, 0.16);
+      border-left-color: #10b981;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111622;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a354d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4a6b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-surface-900/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white font-mono font-bold text-sm">
+          678
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Valid Parenthesis String</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25">
+              Greedy • Medium
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Interactive <code class="text-sky-400 font-mono">leftMin</code> / <code class="text-purple-400 font-mono">leftMax</code> Range Visualizer</p>
+        </div>
+      </div>
+
+      <!-- Preset Selector Pills -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="loadPreset(0)" id="preset-0" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">"((**)"</span> <span class="text-emerald-400 font-mono ml-1">→ true</span>
+        </button>
+        <button onclick="loadPreset(1)" id="preset-1" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">"(((*)"</span> <span class="text-rose-400 font-mono ml-1">→ false</span>
+        </button>
+        <button onclick="loadPreset(2)" id="preset-2" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">"(*)"</span> <span class="text-emerald-400 font-mono ml-1">→ true</span>
+        </button>
+        <button onclick="loadPreset(3)" id="preset-3" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">"(*))"</span> <span class="text-emerald-400 font-mono ml-1">→ true</span>
+        </button>
+        <button onclick="loadPreset(4)" id="preset-4" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700" title="Demonstrates line 14 comment: # s = ( * ) (">
+          <span class="font-mono">"(*)("</span> <span class="text-rose-400 font-mono ml-1">→ false</span>
+        </button>
+        <button onclick="toggleCustomPanel()" id="custom-toggle-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          Custom
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Custom Input Bar -->
+    <div id="custom-input-panel" class="hidden border-t border-slate-800 bg-surface-950/95 px-4 sm:px-6 py-3.5">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+        <div class="flex-1">
+          <label class="block text-xs font-medium text-slate-400 mb-1">
+            Input String <code class="font-mono text-sky-300">s</code> (only <code class="font-mono text-emerald-300">(</code>, <code class="font-mono text-rose-300">)</code>, and <code class="font-mono text-amber-300">*</code> allowed, max 24 chars)
+          </label>
+          <div class="flex items-center gap-2">
+            <input id="input-string" type="text" maxlength="24" value="((**)" placeholder="e.g. ((*)*)"
+              class="flex-1 px-3 py-2 rounded-lg bg-surface-850 border border-slate-700 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-500 tracking-widest" />
+            <!-- Quick Character Insert Helpers -->
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="appendChar('(')" class="px-2.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 font-mono text-xs text-emerald-300 font-bold">+</button>
+              <button type="button" onclick="appendChar(')')" class="px-2.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 font-mono text-xs text-rose-300 font-bold">)</button>
+              <button type="button" onclick="appendChar('*')" class="px-2.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 font-mono text-xs text-amber-300 font-bold">*</button>
+            </div>
+          </div>
+        </div>
+        <button onclick="applyCustomInput()"
+          class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20 whitespace-nowrap">
+          Visualize String
+        </button>
+      </div>
+      <div id="custom-error" class="hidden max-w-7xl mx-auto mt-2 text-xs text-rose-400 font-medium"></div>
+    </div>
+  </header>
+
+  <!-- Playback Controls Toolbar -->
+  <div class="border-b border-slate-800/80 bg-surface-850/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button onclick="resetSteps()" title="Reset to Step 0"
+          class="p-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-300 border border-slate-700/80 transition" id="btn-reset">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        </button>
+
+        <button onclick="stepBackward()" id="btn-prev"
+          class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+          Prev
+        </button>
+
+        <button onclick="togglePlay()" id="btn-play"
+          class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition shadow-md shadow-sky-500/20">
+          <svg id="icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+          <svg id="icon-pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+          <span id="play-label">Auto Play</span>
+        </button>
+
+        <button onclick="stepForward()" id="btn-next"
+          class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          Next
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+
+      <!-- Progress & Speed -->
+      <div class="flex items-center gap-4 text-xs text-slate-400">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">Speed</span>
+          <input id="speed-slider" type="range" min="250" max="1800" step="50" value="950"
+            class="w-24 accent-sky-500 cursor-pointer" />
+          <span id="speed-display" class="font-mono text-slate-300 w-11">1.0x</span>
+        </div>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <div class="font-mono">
+          Step <span id="step-counter" class="text-white font-semibold">0</span> / <span id="step-total">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Column: Visual Dashboard (7 cols on lg) -->
+    <div class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Step Explanation Banner -->
+      <div id="explanation-card" class="rounded-2xl bg-surface-900 border border-slate-800 p-4 sm:p-5 shadow-xl relative overflow-hidden">
+        <div id="explanation-accent" class="absolute top-0 left-0 bottom-0 w-1.5 bg-sky-500 transition-colors duration-300"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="step-badge" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                Initialize
+              </span>
+              <span id="line-badge" class="text-xs font-mono text-slate-400">Line 3</span>
+            </div>
+            <p id="explanation-text" class="text-sm sm:text-[15px] text-slate-100 leading-relaxed font-medium">
+              Initialize <code class="text-sky-300 font-mono">leftMin = 0</code> and <code class="text-purple-300 font-mono">leftMax = 0</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- String Characters Tape Card -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Input String <code class="text-sky-400 font-mono">s</code></h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              <span class="text-emerald-400 font-mono">(</span>: <span class="font-mono">+1, +1</span> &nbsp;•&nbsp;
+              <span class="text-rose-400 font-mono">)</span>: <span class="font-mono">-1, -1</span> &nbsp;•&nbsp;
+              <span class="text-amber-400 font-mono">*</span>: <span class="font-mono">-1, +1</span>
+            </p>
+          </div>
+          <span id="string-length-badge" class="text-xs font-mono text-slate-400 bg-surface-850 px-2.5 py-1 rounded-lg border border-slate-800">len(s) = 0</span>
+        </div>
+
+        <!-- Character Boxes -->
+        <div id="char-tape" class="flex flex-wrap items-center gap-2.5 py-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Valid Open-Parentheses Range Gauge [leftMin, leftMax] -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Possible Unmatched <code class="text-emerald-400 font-mono">'('</code> Count Range</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Every integer inside <code class="font-mono text-slate-300">[leftMin, leftMax]</code> is a valid open-bracket count achievable via <code class="font-mono text-amber-300">*</code> choices.</p>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-950 border border-slate-800 font-mono text-xs">
+            <span class="text-slate-400">Range:</span>
+            <span id="range-pill-text" class="font-bold text-sky-300">[0, 0]</span>
+          </div>
+        </div>
+
+        <!-- Numeric Axis & Active Range Span -->
+        <div class="bg-surface-950 border border-slate-800/90 rounded-xl p-4">
+          <div id="range-axis-container" class="flex items-center justify-between gap-1.5 overflow-x-auto pb-1">
+            <!-- Number line cells populated dynamically -->
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></span>
+                <span><code class="font-mono text-sky-300">leftMin</code> (min open <code class="font-mono">(</code>)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-purple-500 inline-block"></span>
+                <span><code class="font-mono text-purple-300">leftMax</code> (max open <code class="font-mono">(</code>)</span>
+              </span>
+            </div>
+            <span id="zero-reach-status" class="font-mono text-[11px] text-emerald-400">0 is inside range ✓</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Range Evolution History Table -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Range Trace per Character</h2>
+          <span class="text-[11px] font-mono text-slate-500">Click any row to jump</span>
+        </div>
+        <div id="trace-history" class="flex flex-col gap-1.5 max-h-52 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Final Return Banner -->
+      <div id="result-banner" class="hidden rounded-2xl p-5 border shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="result-icon" class="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-bold"></div>
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider opacity-80" id="result-subtitle">Final Evaluation</div>
+              <div class="text-lg sm:text-xl font-bold tracking-tight" id="result-title">Output: true</div>
+            </div>
+          </div>
+          <button onclick="resetSteps()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
+            Replay
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Python Code Panel & Live State (5 cols on lg) -->
+    <div class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-20">
+
+      <!-- Code Editor Card -->
+      <div class="rounded-2xl bg-[#131720] border border-slate-800 shadow-2xl overflow-hidden">
+        <div class="px-4 py-2.5 bg-surface-900 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">solution.py • Python3</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-500">O(n) Time • O(1) Space</span>
+        </div>
+
+        <!-- Exact Python Code Lines 1-16 -->
+        <div class="py-3 font-mono text-[13px] sm:text-sm leading-6 overflow-x-auto select-none" id="code-container">
+          <div id="code-line-1" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">1</span>
+            <span><span class="text-rose-400">class</span> <span class="text-amber-300">Solution</span>:</span>
+          </div>
+          <div id="code-line-2" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">2</span>
+            <span class="pl-4"><span class="text-rose-400">def</span> <span class="text-sky-300">checkValidString</span>(<span class="text-orange-300">self</span>, s: <span class="text-sky-300">str</span>) -&gt; <span class="text-sky-300">bool</span>:</span>
+          </div>
+          <div id="code-line-3" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">3</span>
+            <span class="pl-8">leftMin, leftMax = <span class="text-purple-300">0</span>, <span class="text-purple-300">0</span></span>
+          </div>
+          <div id="code-line-4" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">4</span>
+            <span>&nbsp;</span>
+          </div>
+          <div id="code-line-5" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">5</span>
+            <span class="pl-8"><span class="text-rose-400">for</span> c <span class="text-rose-400">in</span> s:</span>
+          </div>
+          <div id="code-line-6" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">6</span>
+            <span class="pl-12"><span class="text-rose-400">if</span> c == <span class="text-amber-200">"("</span>:</span>
+          </div>
+          <div id="code-line-7" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">7</span>
+            <span class="pl-16">leftMin, leftMax = leftMin + <span class="text-purple-300">1</span>, leftMax + <span class="text-purple-300">1</span></span>
+          </div>
+          <div id="code-line-8" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">8</span>
+            <span class="pl-12"><span class="text-rose-400">elif</span> c == <span class="text-amber-200">")"</span>:</span>
+          </div>
+          <div id="code-line-9" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">9</span>
+            <span class="pl-16">leftMin, leftMax = leftMin - <span class="text-purple-300">1</span>, leftMax - <span class="text-purple-300">1</span></span>
+          </div>
+          <div id="code-line-10" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">10</span>
+            <span class="pl-12"><span class="text-rose-400">else</span>:</span>
+          </div>
+          <div id="code-line-11" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">11</span>
+            <span class="pl-16">leftMin, leftMax = leftMin - <span class="text-purple-300">1</span>, leftMax + <span class="text-purple-300">1</span></span>
+          </div>
+          <div id="code-line-12" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">12</span>
+            <span class="pl-12"><span class="text-rose-400">if</span> leftMax &lt; <span class="text-purple-300">0</span>:</span>
+          </div>
+          <div id="code-line-13" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">13</span>
+            <span class="pl-16"><span class="text-rose-400">return</span> <span class="text-purple-300">False</span></span>
+          </div>
+          <div id="code-line-14" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">14</span>
+            <span class="pl-12"><span class="text-rose-400">if</span> leftMin &lt; <span class="text-purple-300">0</span>: <span class="text-slate-500"># s = ( * ) (</span></span>
+          </div>
+          <div id="code-line-15" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">15</span>
+            <span class="pl-16">leftMin = <span class="text-purple-300">0</span></span>
+          </div>
+          <div id="code-line-16" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">16</span>
+            <span class="pl-8"><span class="text-rose-400">return</span> leftMin == <span class="text-purple-300">0</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Variable Watch Panel -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-4 shadow-xl">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Live Variables</h3>
+        <div class="grid grid-cols-3 gap-2.5 font-mono text-xs">
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">c (char)</div>
+            <div id="var-c" class="text-amber-300 font-bold text-sm">None</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">leftMin</div>
+            <div id="var-min" class="text-sky-300 font-bold text-sm">0</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">leftMax</div>
+            <div id="var-max" class="text-purple-300 font-bold text-sm">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Greedy Intuition Card -->
+      <div class="rounded-2xl bg-surface-900/60 border border-slate-800/70 p-4 text-xs text-slate-400 leading-relaxed space-y-2">
+        <div>
+          <span class="font-semibold text-slate-200">1. Why track <code class="text-sky-300 font-mono">[leftMin, leftMax]</code>?</span>
+          Each <code class="text-amber-300 font-mono">*</code> splits possibilities into 3 branches (<code class="font-mono">'('</code>, <code class="font-mono">')'</code>, or <code class="font-mono">""</code>). Instead of exponential branching, the valid counts of unmatched <code class="font-mono">'('</code> always form a contiguous integer range <code class="font-mono">[leftMin, leftMax]</code>.
+        </div>
+        <div>
+          <span class="font-semibold text-slate-200">2. Why clamp <code class="text-amber-300 font-mono">if leftMin &lt; 0: leftMin = 0</code>?</span>
+          A negative open count means we chose <code class="font-mono">')'</code> for an earlier <code class="font-mono">*</code> when we shouldn't have (like in <code class="font-mono">"(*)("</code>). Since <code class="font-mono">*</code> can act as empty string <code class="font-mono">""</code>, we discard impossible negative branches by clamping <code class="font-mono">leftMin</code> back to <code class="font-mono">0</code>—provided <code class="font-mono">leftMax &ge; 0</code>.
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // PRESET TEST CASES
+    // =========================================================================
+    const PRESETS = [
+      { s: "((**)", label: "Prompt Example 1" },
+      { s: "(((*)", label: "Prompt Example 2" },
+      { s: "(*)",   label: "LeetCode Example 1" },
+      { s: "(*))",  label: "LeetCode Example 2" },
+      { s: "(*)(",  label: "Comment Demo: # s = ( * ) (" }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let currentStr = "";
+    let steps = [];
+    let currentStepIdx = 0;
+    let isPlaying = false;
+    let playTimer = null;
+
+    // =========================================================================
+    // STEP GENERATOR (Exact line-by-line Python simulation)
+    // =========================================================================
+    function generateExecutionSteps(s) {
+      const recorded = [];
+      let leftMin = 0;
+      let leftMax = 0;
+      // Track completed character snapshots for the trace history table
+      const traceLog = [];
+
+      const pushStep = (overrides) => {
+        recorded.push({
+          line: 3,
+          lineType: 'normal', // 'normal' | 'warn' | 'fail' | 'success'
+          badge: 'Initialize',
+          explanation: '',
+          activeCharIdx: null,
+          c: 'None',
+          leftMin,
+          leftMax,
+          traceLog: traceLog.map(item => ({ ...item })),
+          isDone: false,
+          finalResult: null,
+          ...overrides
+        });
+      };
+
+      // Step 0: Line 3
+      pushStep({
+        line: 3,
+        badge: 'Initialize',
+        explanation: `Initialize <code>leftMin = 0</code> and <code>leftMax = 0</code>. Before reading any characters, we have 0 unmatched open parentheses.`
+      });
+
+      for (let idx = 0; idx < s.length; idx++) {
+        const c = s[idx];
+
+        // Line 5: for c in s:
+        pushStep({
+          line: 5,
+          badge: `Index ${idx}`,
+          activeCharIdx: idx,
+          c: `"${c}"`,
+          explanation: `Read character <code>c = "${c}"</code> at index <code>${idx}</code>.`
+        });
+
+        if (c === '(') {
+          // Line 6: if c == "(":
+          pushStep({
+            line: 6,
+            badge: 'Check "("',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `<code>c == "("</code> is <b>True</b>. An opening parenthesis increases both the minimum and maximum possible open count.`
+          });
+
+          // Line 7: leftMin, leftMax = leftMin + 1, leftMax + 1
+          leftMin += 1;
+          leftMax += 1;
+          pushStep({
+            line: 7,
+            badge: 'Update +1, +1',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `Increment both bounds: <code>leftMin = ${leftMin}</code>, <code>leftMax = ${leftMax}</code>.`
+          });
+        } else if (c === ')') {
+          // Line 8: elif c == ")":
+          pushStep({
+            line: 8,
+            badge: 'Check ")"',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `<code>c == ")"</code> is <b>True</b>. A closing parenthesis matches an open one, decreasing both bounds by 1.`
+          });
+
+          // Line 9: leftMin, leftMax = leftMin - 1, leftMax - 1
+          leftMin -= 1;
+          leftMax -= 1;
+          pushStep({
+            line: 9,
+            lineType: leftMax < 0 ? 'fail' : (leftMin < 0 ? 'warn' : 'normal'),
+            badge: 'Update -1, -1',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `Decrement both bounds: <code>leftMin = ${leftMin}</code>, <code>leftMax = ${leftMax}</code>.`
+          });
+        } else {
+          // Line 10: else: (c == '*')
+          pushStep({
+            line: 10,
+            badge: 'Wildcard "*"',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `<code>c == "*"</code> (else branch). It can act as <code>")"</code> (<code>-1</code> to <code>leftMin</code>), empty <code>""</code> (<code>0</code>), or <code>"("</code> (<code>+1</code> to <code>leftMax</code>).`
+          });
+
+          // Line 11: leftMin, leftMax = leftMin - 1, leftMax + 1
+          leftMin -= 1;
+          leftMax += 1;
+          pushStep({
+            line: 11,
+            lineType: leftMin < 0 ? 'warn' : 'normal',
+            badge: 'Update -1, +1',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `Widen range: <code>leftMin = ${leftMin}</code> (treating <code>*</code> as <code>)</code>), <code>leftMax = ${leftMax}</code> (treating <code>*</code> as <code>(</code>).`
+          });
+        }
+
+        // Line 12: if leftMax < 0:
+        if (leftMax < 0) {
+          pushStep({
+            line: 12,
+            lineType: 'fail',
+            badge: 'Overflow Check',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `<code>leftMax &lt; 0</code> is <b>True</b> (<code>${leftMax} &lt; 0</code>)! Even if every <code>*</code> became <code>"("</code>, there are too many closing parentheses.`
+          });
+
+          traceLog.push({
+            idx,
+            c,
+            leftMin,
+            leftMax,
+            note: 'leftMax < 0 → False',
+            status: 'fail',
+            stepRef: recorded.length
+          });
+
+          // Line 13: return False
+          pushStep({
+            line: 13,
+            lineType: 'fail',
+            badge: 'Early Return',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            isDone: true,
+            finalResult: false,
+            explanation: `Immediately <code>return False</code> — this prefix can never be balanced.`
+          });
+          return recorded;
+        } else {
+          pushStep({
+            line: 12,
+            badge: 'Check leftMax',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `<code>leftMax &lt; 0</code> is <b>False</b> (<code>${leftMax} &ge; 0</code>), so we haven't seen an unrecoverable excess of <code>")"</code>.`
+          });
+        }
+
+        // Line 14: if leftMin < 0:
+        let clamped = false;
+        if (leftMin < 0) {
+          pushStep({
+            line: 14,
+            lineType: 'warn',
+            badge: 'Clamp Check',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `<code>leftMin &lt; 0</code> is <b>True</b> (<code>${leftMin} &lt; 0</code>). Negative open counts are invalid prefixes—an earlier <code>*</code> should be treated as empty <code>""</code> instead of <code>")"</code>.`
+          });
+
+          leftMin = 0;
+          clamped = true;
+
+          // Line 15: leftMin = 0
+          pushStep({
+            line: 15,
+            lineType: 'warn',
+            badge: 'Reset leftMin',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `Clamp <code>leftMin = 0</code>. Valid open-parenthesis range is now <code>[${leftMin}, ${leftMax}]</code>.`
+          });
+        } else {
+          pushStep({
+            line: 14,
+            badge: 'Check leftMin',
+            activeCharIdx: idx,
+            c: `"${c}"`,
+            explanation: `<code>leftMin &lt; 0</code> is <b>False</b> (<code>${leftMin} &ge; 0</code>). Range stays <code>[${leftMin}, ${leftMax}]</code>.`
+          });
+        }
+
+        traceLog.push({
+          idx,
+          c,
+          leftMin,
+          leftMax,
+          note: clamped ? 'clamped leftMin → 0' : 'valid',
+          status: clamped ? 'warn' : 'ok',
+          stepRef: recorded.length - 1
+        });
+      }
+
+      // Line 16: return leftMin == 0
+      const isValid = leftMin === 0;
+      pushStep({
+        line: 16,
+        lineType: isValid ? 'success' : 'fail',
+        badge: 'Return Result',
+        isDone: true,
+        finalResult: isValid,
+        explanation: isValid
+          ? `Loop finished! <code>leftMin == 0</code> is <b>True</b> (<code>0</code> is inside <code>[${leftMin}, ${leftMax}]</code>), meaning all open parentheses can be matched. Return <b>True</b>!`
+          : `Loop finished! <code>leftMin == 0</code> is <b>False</b> (<code>leftMin = ${leftMin}</code>). At least ${leftMin} unmatched <code>"("</code> remain(s) no matter how <code>*</code> is assigned. Return <b>False</b>!`
+      });
+
+      return recorded;
+    }
+
+    // =========================================================================
+    // RENDERING ENGINE
+    // =========================================================================
+    function renderCurrentStep() {
+      const step = steps[currentStepIdx];
+      if (!step) return;
+
+      // 1. Step counter & buttons
+      document.getElementById('step-counter').textContent = currentStepIdx;
+      document.getElementById('step-total').textContent = steps.length - 1;
+      document.getElementById('btn-prev').disabled = currentStepIdx === 0;
+      document.getElementById('btn-next').disabled = currentStepIdx === steps.length - 1;
+
+      // 2. Highlight active Python code line
+      for (let l = 1; l <= 16; l++) {
+        const el = document.getElementById(`code-line-${l}`);
+        el.classList.remove('active', 'active-warn', 'active-fail', 'active-success');
+        if (l === step.line) {
+          if (step.lineType === 'warn') el.classList.add('active-warn');
+          else if (step.lineType === 'fail') el.classList.add('active-fail');
+          else if (step.lineType === 'success') el.classList.add('active-success');
+          else el.classList.add('active');
+        }
+      }
+
+      // 3. Explanation Card
+      const accent = document.getElementById('explanation-accent');
+      const badge = document.getElementById('step-badge');
+      document.getElementById('line-badge').textContent = `Line ${step.line}`;
+      document.getElementById('explanation-text').innerHTML = step.explanation;
+
+      const stylesMap = {
+        normal:  ['bg-sky-500',     'bg-sky-500/15 text-sky-300 border-sky-500/30'],
+        warn:    ['bg-amber-500',   'bg-amber-500/15 text-amber-300 border-amber-500/30'],
+        fail:    ['bg-rose-500',    'bg-rose-500/15 text-rose-300 border-rose-500/30'],
+        success: ['bg-emerald-500', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30']
+      };
+      const [accentBg, badgeCls] = stylesMap[step.lineType] || stylesMap.normal;
+      accent.className = `absolute top-0 left-0 bottom-0 w-1.5 ${accentBg} transition-colors duration-300`;
+      badge.className = `px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider border ${badgeCls}`;
+      badge.textContent = step.badge;
+
+      // 4. Live Variables
+      document.getElementById('var-c').textContent = step.c;
+      document.getElementById('var-min').textContent = step.leftMin;
+      document.getElementById('var-max').textContent = step.leftMax;
+
+      // 5. Render Character Tape
+      document.getElementById('string-length-badge').textContent = `len(s) = ${currentStr.length}`;
+      const tapeEl = document.getElementById('char-tape');
+      tapeEl.innerHTML = currentStr.split('').map((ch, idx) => {
+        const isCurrent = step.activeCharIdx === idx;
+        const isPast = step.activeCharIdx !== null ? idx < step.activeCharIdx : step.isDone;
+
+        let charColor = 'text-amber-300';
+        let deltaLabel = '-1 / +1';
+        if (ch === '(') {
+          charColor = 'text-emerald-300';
+          deltaLabel = '+1 / +1';
+        } else if (ch === ')') {
+          charColor = 'text-rose-300';
+          deltaLabel = '-1 / -1';
+        }
+
+        let boxClasses = 'bg-surface-950 border-slate-800 opacity-65';
+        let pointerTag = '';
+
+        if (isCurrent) {
+          boxClasses = 'bg-surface-850 border-sky-400 ring-2 ring-sky-400/30 scale-105 opacity-100 shadow-lg shadow-sky-500/10';
+          pointerTag = `<span class="absolute -top-2.5 px-1.5 py-0.2 rounded bg-sky-500 text-slate-950 font-mono text-[10px] font-bold">c</span>`;
+        } else if (isPast) {
+          boxClasses = 'bg-surface-900/90 border-slate-700 opacity-100';
+        }
+
+        return `
+          <div class="relative flex flex-col items-center justify-center w-14 sm:w-16 py-2.5 rounded-xl border transition-all duration-200 ${boxClasses}">
+            ${pointerTag}
+            <span class="text-[10px] font-mono text-slate-500 mb-0.5">[${idx}]</span>
+            <span class="font-mono text-xl sm:text-2xl font-bold ${charColor}">${ch}</span>
+            <span class="text-[10px] font-mono text-slate-400 mt-0.5">${deltaLabel}</span>
+          </div>
+        `;
+      }).join('');
+
+      // 6. Render Valid Open-Parentheses Range Gauge [leftMin, leftMax]
+      const minBound = Math.min(-1, step.leftMin);
+      const maxBound = Math.max(currentStr.length, step.leftMax, 4);
+      const rangePill = document.getElementById('range-pill-text');
+      rangePill.textContent = `[${step.leftMin}, ${step.leftMax}]`;
+      rangePill.className = step.leftMax < 0
+        ? 'font-bold text-rose-400'
+        : (step.leftMin < 0 ? 'font-bold text-amber-300' : 'font-bold text-sky-300');
+
+      const axisContainer = document.getElementById('range-axis-container');
+      const cells = [];
+      for (let val = minBound; val <= maxBound; val++) {
+        const isMin = val === step.leftMin;
+        const isMax = val === step.leftMax;
+        const inRange = val >= step.leftMin && val <= step.leftMax && step.leftMax >= 0;
+        const isNegativeInvalid = val < 0;
+
+        let cellStyle = 'bg-surface-900 border-slate-800 text-slate-500';
+        let topTag = '&nbsp;';
+
+        if (isMin && isMax) {
+          cellStyle = isNegativeInvalid
+            ? 'bg-rose-500/25 border-rose-500 text-rose-200 font-bold'
+            : 'bg-gradient-to-r from-sky-500/30 to-purple-500/30 border-sky-400 text-white font-bold ring-1 ring-sky-400/40';
+          topTag = 'min=max';
+        } else if (isMin) {
+          cellStyle = isNegativeInvalid
+            ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold'
+            : 'bg-sky-500/25 border-sky-400 text-sky-200 font-bold';
+          topTag = 'leftMin';
+        } else if (isMax) {
+          cellStyle = isNegativeInvalid
+            ? 'bg-rose-500/25 border-rose-500 text-rose-200 font-bold'
+            : 'bg-purple-500/25 border-purple-400 text-purple-200 font-bold';
+          topTag = 'leftMax';
+        } else if (inRange) {
+          cellStyle = isNegativeInvalid
+            ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+            : 'bg-indigo-500/15 border-indigo-500/40 text-indigo-200 font-medium';
+          topTag = 'valid';
+        }
+
+        cells.push(`
+          <div class="flex-1 min-w-[44px] rounded-lg border py-2 px-1 flex flex-col items-center justify-center transition-all duration-200 ${cellStyle}">
+            <span class="text-[9px] font-mono uppercase tracking-tighter opacity-85 mb-0.5">${topTag}</span>
+            <span class="font-mono text-sm sm:text-base">${val}</span>
+          </div>
+        `);
+      }
+      axisContainer.innerHTML = cells.join('');
+
+      const zeroStatus = document.getElementById('zero-reach-status');
+      if (step.leftMax < 0) {
+        zeroStatus.textContent = 'leftMax < 0 (Invalid!)';
+        zeroStatus.className = 'font-mono text-[11px] text-rose-400 font-semibold';
+      } else if (step.leftMin < 0) {
+        zeroStatus.textContent = 'leftMin < 0 (Will clamp to 0)';
+        zeroStatus.className = 'font-mono text-[11px] text-amber-400 font-semibold';
+      } else if (step.leftMin === 0) {
+        zeroStatus.textContent = '0 is achievable (Balanced possible) ✓';
+        zeroStatus.className = 'font-mono text-[11px] text-emerald-400';
+      } else {
+        zeroStatus.textContent = `At least ${step.leftMin} open '(' pending`;
+        zeroStatus.className = 'font-mono text-[11px] text-sky-300';
+      }
+
+      // 7. Render Step-by-Step Trace History
+      const traceEl = document.getElementById('trace-history');
+      if (step.traceLog.length === 0) {
+        traceEl.innerHTML = `<div class="text-xs text-slate-500 italic py-2">Step forward to record the [leftMin, leftMax] range after each character.</div>`;
+      } else {
+        traceEl.innerHTML = step.traceLog.map(entry => {
+          const badgeColor = entry.status === 'fail'
+            ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
+            : entry.status === 'warn'
+              ? 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+              : 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30';
+          return `
+            <button onclick="jumpToStep(${entry.stepRef})"
+              class="w-full text-left px-3 py-2 rounded-lg bg-surface-950 hover:bg-surface-850 border border-slate-800/90 flex items-center justify-between gap-2 text-xs font-mono transition">
+              <div class="flex items-center gap-2.5">
+                <span class="text-slate-500">idx ${entry.idx}</span>
+                <span class="px-1.5 py-0.5 rounded bg-surface-800 text-white font-bold">"${entry.c}"</span>
+                <span class="text-sky-300">range = [${entry.leftMin}, ${entry.leftMax}]</span>
+              </div>
+              <span class="px-2 py-0.5 rounded border text-[11px] ${badgeColor}">${entry.note}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 8. Final Result Banner
+      const resultBanner = document.getElementById('result-banner');
+      if (step.isDone) {
+        resultBanner.classList.remove('hidden');
+        const resultIcon = document.getElementById('result-icon');
+        const resultTitle = document.getElementById('result-title');
+        const resultSubtitle = document.getElementById('result-subtitle');
+
+        if (step.finalResult) {
+          resultBanner.className = 'rounded-2xl p-5 border border-emerald-500/40 bg-emerald-500/10 text-emerald-100 shadow-xl';
+          resultIcon.className = 'w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold border border-emerald-500/30';
+          resultIcon.textContent = '✓';
+          resultSubtitle.textContent = `leftMin == 0  →  Valid Parenthesis String`;
+          resultTitle.textContent = 'Output: true';
+        } else {
+          resultBanner.className = 'rounded-2xl p-5 border border-rose-500/40 bg-rose-500/10 text-rose-100 shadow-xl';
+          resultIcon.className = 'w-11 h-11 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl font-bold border border-rose-500/30';
+          resultIcon.textContent = '✕';
+          resultSubtitle.textContent = step.leftMax < 0 ? `leftMax < 0  →  Too many ')'` : `leftMin == ${step.leftMin} != 0  →  Unclosed '('`;
+          resultTitle.textContent = 'Output: false';
+        }
+      } else {
+        resultBanner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // PLAYBACK & CONTROLS
+    // =========================================================================
+    function stepForward() {
+      if (currentStepIdx < steps.length - 1) {
+        currentStepIdx++;
+        renderCurrentStep();
+      } else {
+        stopPlay();
+      }
+    }
+
+    function stepBackward() {
+      stopPlay();
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderCurrentStep();
+      }
+    }
+
+    function jumpToStep(idx) {
+      stopPlay();
+      if (idx >= 0 && idx < steps.length) {
+        currentStepIdx = idx;
+        renderCurrentStep();
+      }
+    }
+
+    function resetSteps() {
+      stopPlay();
+      currentStepIdx = 0;
+      renderCurrentStep();
+    }
+
+    function getDelayMs() {
+      const val = parseInt(document.getElementById('speed-slider').value, 10);
+      return 2050 - val;
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        stopPlay();
+      } else {
+        if (currentStepIdx >= steps.length - 1) {
+          currentStepIdx = 0;
+          renderCurrentStep();
+        }
+        isPlaying = true;
+        document.getElementById('icon-play').classList.add('hidden');
+        document.getElementById('icon-pause').classList.remove('hidden');
+        document.getElementById('play-label').textContent = 'Pause';
+        scheduleNextTick();
+      }
+    }
+
+    function scheduleNextTick() {
+      clearTimeout(playTimer);
+      if (!isPlaying) return;
+      playTimer = setTimeout(() => {
+        if (currentStepIdx < steps.length - 1) {
+          currentStepIdx++;
+          renderCurrentStep();
+          scheduleNextTick();
+        } else {
+          stopPlay();
+        }
+      }, getDelayMs());
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      clearTimeout(playTimer);
+      document.getElementById('icon-play').classList.remove('hidden');
+      document.getElementById('icon-pause').classList.add('hidden');
+      document.getElementById('play-label').textContent = 'Auto Play';
+    }
+
+    document.getElementById('speed-slider').addEventListener('input', () => {
+      const delay = getDelayMs();
+      const multiplier = (1000 / delay).toFixed(1);
+      document.getElementById('speed-display').textContent = `${multiplier}x`;
+      if (isPlaying) scheduleNextTick();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stopPlay();
+        stepForward();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepBackward();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // =========================================================================
+    // DATA LOADING & CUSTOM INPUT
+    // =========================================================================
+    function initializeVisualizer(s, activePresetIdx = -1) {
+      stopPlay();
+      currentStr = s;
+      steps = generateExecutionSteps(s);
+      currentStepIdx = 0;
+
+      document.getElementById('input-string').value = s;
+      document.getElementById('custom-error').classList.add('hidden');
+
+      document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+        if (idx === activePresetIdx) {
+          btn.classList.add('ring-2', 'ring-sky-500', 'border-sky-500', 'bg-surface-700', 'text-white');
+        } else {
+          btn.classList.remove('ring-2', 'ring-sky-500', 'border-sky-500', 'bg-surface-700', 'text-white');
+        }
+      });
+
+      renderCurrentStep();
+    }
+
+    function loadPreset(index) {
+      const p = PRESETS[index];
+      if (!p) return;
+      initializeVisualizer(p.s, index);
+    }
+
+    function toggleCustomPanel() {
+      document.getElementById('custom-input-panel').classList.toggle('hidden');
+    }
+
+    function appendChar(ch) {
+      const input = document.getElementById('input-string');
+      if (input.value.length < 24) {
+        input.value += ch;
+        input.focus();
+      }
+    }
+
+    function applyCustomInput() {
+      const errEl = document.getElementById('custom-error');
+      const raw = document.getElementById('input-string').value.trim();
+
+      if (!raw || raw.length > 24) {
+        errEl.textContent = 'Invalid Input: Please enter a string between 1 and 24 characters.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!/^[()*]+$/.test(raw)) {
+        errEl.textContent = 'Invalid Input: String may only contain "(", ")", and "*" characters.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      initializeVisualizer(raw, -1);
+    }
+
+    // Boot with Preset 0: "((**)"
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPreset(0);
+    });
+  </script>
+</body>
+</html>
