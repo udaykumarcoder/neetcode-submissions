@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Rooms III (LeetCode 2402) — Step-by-Step Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #e2e8f0;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111827;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Top Header & Preset / Custom Input Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-mono-code font-bold text-sm">
+          2402
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Meeting Rooms III Visualizer</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">Hard</span>
+          </div>
+          <p class="text-xs text-slate-400">Dual Min-Heap Simulation (<code class="text-emerald-400">available</code> &amp; <code class="text-amber-400">used</code>) with Delayed Interval Tracking</p>
+        </div>
+      </div>
+
+      <!-- Presets & Custom Input -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-slate-400 font-medium mr-1">Presets:</span>
+        <button onclick="loadPreset('ex1')" id="preset-ex1" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white border border-indigo-500 transition">
+          Ex 1 (n=2, Tie)
+        </button>
+        <button onclick="loadPreset('ex2')" id="preset-ex2" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+          Ex 2 (n=3)
+        </button>
+        <button onclick="loadPreset('delay')" id="preset-delay" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+          Delay Cascade (n=2)
+        </button>
+        <button onclick="toggleCustomDrawer()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+          Custom Input
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Custom Input Drawer -->
+    <div id="custom-drawer" class="hidden border-t border-slate-800 bg-slate-950/90 px-4 py-3">
+      <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+        <div class="w-full sm:w-28">
+          <label for="input-n" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Rooms (n)</label>
+          <input id="input-n" type="number" min="1" max="8" value="2" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white font-mono-code focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex-1">
+          <label for="input-meetings" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Meetings [[start, end], ...]</label>
+          <input id="input-meetings" type="text" value="[[1,10],[2,10],[3,10],[4,10]]" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white font-mono-code focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button onclick="applyCustomInput()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow-lg shadow-emerald-950/50">
+          Load &amp; Run
+        </button>
+      </div>
+      <p id="input-error" class="max-w-[1440px] mx-auto text-xs text-rose-400 mt-1.5 hidden"></p>
+    </div>
+  </header>
+
+  <!-- Playback Controls & Step Explanation Banner -->
+  <div class="max-w-[1440px] w-full mx-auto px-4 pt-4">
+    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-xl">
+      <!-- Playback Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="resetSteps()" title="Reset to Step 0" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset
+        </button>
+        <button onclick="prevStep()" id="btn-prev" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Prev
+        </button>
+        <button onclick="nextStep()" id="btn-next" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-semibold border border-indigo-500 flex items-center gap-1 transition shadow-md shadow-indigo-950/60">
+          Next Step
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button onclick="toggleAutoPlay()" id="btn-play" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-semibold border border-emerald-500/40 flex items-center gap-1.5 transition">
+          <span id="play-icon">▶</span>
+          <span id="play-label">Auto Play</span>
+        </button>
+        <button onclick="cycleSpeed()" id="btn-speed" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono-code font-semibold border border-slate-700 transition">
+          1x
+        </button>
+      </div>
+
+      <!-- Step Counter & Plain-English Live Narration -->
+      <div class="flex-1 flex items-center gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5">
+        <span id="step-badge" class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-mono-code text-xs font-bold">
+          Step 0 / 0
+        </span>
+        <p id="step-explanation" class="text-xs sm:text-sm text-slate-200 leading-snug">
+          Ready to trace <code class="text-indigo-300">mostBooked(n, meetings)</code>. Click <strong>Next Step</strong> or <strong>Auto Play</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Grid -->
+  <main class="max-w-[1440px] w-full mx-auto px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT COLUMN: Synchronized Python Code Tracer (5 cols on lg) -->
+    <section class="lg:col-span-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col overflow-hidden shadow-xl">
+      <div class="px-4 py-2.5 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+          <span class="ml-1.5 text-xs font-semibold text-slate-300 font-mono-code">solution.py</span>
+        </div>
+        <span id="active-line-pill" class="text-[11px] font-mono-code px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+          Line —
+        </span>
+      </div>
+
+      <!-- Code Lines Container -->
+      <div id="code-container" class="p-2 overflow-x-auto font-mono-code text-[12.5px] leading-6 select-none flex-1 bg-[#0d1117]">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- Key Insight Footer inside Code Card -->
+      <div class="p-3 border-t border-slate-800 bg-slate-950/70 text-xs text-slate-400 space-y-1">
+        <div class="font-semibold text-slate-300 flex items-center gap-1.5">
+          <span class="text-amber-400">★</span> Why Two Heaps?
+        </div>
+        <p class="leading-relaxed">
+          <span class="text-emerald-400 font-mono-code">available</span> always gives the <strong>lowest room index</strong> in <code class="text-slate-300">O(log n)</code>.
+          <span class="text-amber-400 font-mono-code">used</span> tracks <code class="text-slate-300">(end_time, room)</code> so we know which busy room finishes earliest when a delay occurs.
+        </p>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Live Data Structures + Gantt Timeline (7 cols on lg) -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Sorted Meetings Queue -->
+      <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Sorted Meetings Queue</h2>
+            <span class="text-[11px] text-slate-500 font-mono-code">meetings.sort()</span>
+          </div>
+          <div id="current-vars" class="flex flex-wrap items-center gap-2 text-xs font-mono-code">
+            <!-- Dynamic current start/end/duration pills -->
+          </div>
+        </div>
+        <div id="meetings-queue" class="flex flex-wrap gap-2">
+          <!-- Meeting cards injected by JS -->
+        </div>
+      </section>
+
+      <!-- Heaps & Count Array Row -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- available Min-Heap -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">available (Min-Heap)</h3>
+            <span class="text-[11px] font-mono-code text-slate-500">room_id</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-3">Free rooms ordered by lowest room number.</p>
+          <div id="available-heap" class="flex flex-wrap gap-2 items-center min-h-[48px]">
+            <!-- Badges injected by JS -->
+          </div>
+        </div>
+
+        <!-- used Min-Heap -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">used (Min-Heap)</h3>
+            <span class="text-[11px] font-mono-code text-slate-500">(end, room)</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-3">Busy rooms ordered by earliest end time.</p>
+          <div id="used-heap" class="flex flex-wrap gap-2 items-center min-h-[48px]">
+            <!-- Tuple badges injected by JS -->
+          </div>
+        </div>
+
+        <!-- count Array -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400">count Array</h3>
+            <span id="leader-badge" class="text-[11px] font-mono-code text-indigo-300">leader: —</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-3">Meetings hosted per room index.</p>
+          <div id="count-array" class="grid grid-cols-2 sm:grid-cols-3 gap-2 min-h-[48px]">
+            <!-- Count cells injected by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Room Timeline / Gantt Chart -->
+      <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 shadow-xl flex-1 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Room Allocation Timeline (Gantt View)</h2>
+            <p class="text-[11px] text-slate-400">Dashed outline = original requested window when a meeting is delayed.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px]">
+            <span class="flex items-center gap-1.5 text-slate-300">
+              <span class="w-3 h-3 rounded bg-indigo-500/80 border border-indigo-300 inline-block"></span> On-Time
+            </span>
+            <span class="flex items-center gap-1.5 text-slate-300">
+              <span class="w-3 h-3 rounded bg-amber-500/80 border border-amber-300 inline-block"></span> Delayed
+            </span>
+            <span class="flex items-center gap-1.5 text-slate-400">
+              <span class="w-3 h-3 rounded border border-dashed border-rose-400 inline-block"></span> Original Slot
+            </span>
+            <span class="flex items-center gap-1.5 text-cyan-300 font-mono-code">
+              <span class="w-0.5 h-3.5 bg-cyan-400 inline-block"></span> Current start
+            </span>
+          </div>
+        </div>
+
+        <!-- Timeline Canvas Area -->
+        <div id="timeline-wrapper" class="relative overflow-x-auto rounded-xl bg-slate-950 border border-slate-800 p-3 flex-1 flex flex-col justify-center">
+          <div id="timeline-content" class="min-w-[520px]">
+            <!-- Gantt tracks injected by JS -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // Exact Python lines matching the user's screenshot (lines 1 to 23)
+    const PYTHON_CODE = [
+      { line: 1,  text: "class Solution:" },
+      { line: 2,  text: "    def mostBooked(self, n: int, meetings: List[List[int]]) -> int:" },
+      { line: 3,  text: "        meetings.sort()" },
+      { line: 4,  text: "" },
+      { line: 5,  text: "        available = [i for i in range(n)]" },
+      { line: 6,  text: "        used = [] # (end_time, room_number)" },
+      { line: 7,  text: "        count = [0] * n # count[n] = meetings schedule" },
+      { line: 8,  text: "" },
+      { line: 9,  text: "        for start, end in meetings:" },
+      { line: 10, text: "            # Finish meetings" },
+      { line: 11, text: "            while used and start >= used[0][0]:" },
+      { line: 12, text: "                _, room = heapq.heappop(used)" },
+      { line: 13, text: "                heapq.heappush(available, room)" },
+      { line: 14, text: "" },
+      { line: 15, text: "            if not available:" },
+      { line: 16, text: "                end_time, room = heapq.heappop(used)" },
+      { line: 17, text: "                end = end_time + (end - start)" },
+      { line: 18, text: "                heapq.heappush(available, room)" },
+      { line: 19, text: "" },
+      { line: 20, text: "            room = heapq.heappop(available)" },
+      { line: 21, text: "            heapq.heappush(used, (end, room))" },
+      { line: 22, text: "            count[room] += 1" },
+      { line: 23, text: "        return count.index(max(count))" }
+    ];
+
+    const PRESETS = {
+      ex1: {
+        n: 2,
+        meetings: [[1, 10], [2, 10], [3, 10], [4, 10]]
+      },
+      ex2: {
+        n: 3,
+        meetings: [[1, 20], [2, 10], [3, 5], [4, 9], [6, 8]]
+      },
+      delay: {
+        n: 2,
+        meetings: [[0, 10], [1, 5], [2, 7], [3, 4]]
+      }
+    };
+
+    let currentN = 2;
+    let currentMeetings = [[1, 10], [2, 10], [3, 10], [4, 10]];
+    let steps = [];
+    let currentStepIdx = 0;
+    let autoPlayTimer = null;
+    let speedMultiplier = 1;
+
+    // Min-heap helpers matching Python's heapq behavior
+    function heapPushNum(arr, val) {
+      arr.push(val);
+      arr.sort((a, b) => a - b);
+    }
+    function heapPopNum(arr) {
+      return arr.shift();
+    }
+    function heapPushTuple(arr, tuple) {
+      arr.push(tuple);
+      arr.sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
+    }
+    function heapPopTuple(arr) {
+      return arr.shift();
+    }
+
+    // Safe single-pass Python tokenizer building pure DOM nodes (no innerHTML / regex tag collisions)
+    const PY_KEYWORDS = new Set(["class", "def", "for", "in", "while", "and", "if", "not", "return"]);
+    const PY_BUILTINS = new Set(["self", "int", "List", "range", "max", "heapq", "heappop", "heappush", "sort", "index"]);
+    const PY_VARS = new Set(["available", "used", "count", "meetings", "start", "end", "end_time", "room", "Solution", "mostBooked"]);
+
+    function buildHighlightedCodeNode(raw) {
+      const pre = document.createElement("pre");
+      pre.className = "whitespace-pre text-slate-300 m-0 font-mono-code";
+
+      if (!raw) {
+        pre.textContent = " ";
+        return pre;
+      }
+
+      const commentIdx = raw.indexOf("#");
+      const codePart = commentIdx >= 0 ? raw.slice(0, commentIdx) : raw;
+      const commentPart = commentIdx >= 0 ? raw.slice(commentIdx) : "";
+
+      // Single-pass regex matching identifiers, numbers, operators/punctuation, or whitespace
+      const tokenRegex = /([A-Za-z_][A-Za-z0-9_]*|\d+|->|>=|<=|==|!=|\+=|-=|[()[\]{}:.,=+\-*/<>]|\s+)/g;
+      let match;
+      let lastIndex = 0;
+
+      while ((match = tokenRegex.exec(codePart)) !== null) {
+        if (match.index > lastIndex) {
+          pre.appendChild(document.createTextNode(codePart.slice(lastIndex, match.index)));
+        }
+        const token = match[0];
+        const span = document.createElement("span");
+        span.textContent = token;
+
+        if (PY_KEYWORDS.has(token)) {
+          span.className = "text-purple-400 font-semibold";
+        } else if (PY_BUILTINS.has(token)) {
+          span.className = "text-cyan-300";
+        } else if (PY_VARS.has(token)) {
+          span.className = "text-sky-200";
+        } else if (/^\d+$/.test(token)) {
+          span.className = "text-amber-300";
+        } else if (/^(->|>=|<=|==|!=|\+=|-=|[=+\-*/<>:])$/.test(token)) {
+          span.className = "text-rose-300";
+        } else {
+          span.className = "text-slate-300";
+        }
+
+        pre.appendChild(span);
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < codePart.length) {
+        pre.appendChild(document.createTextNode(codePart.slice(lastIndex)));
+      }
+
+      if (commentPart) {
+        const commentSpan = document.createElement("span");
+        commentSpan.className = "text-slate-500 italic";
+        commentSpan.textContent = commentPart;
+        pre.appendChild(commentSpan);
+      }
+
+      return pre;
+    }
+
+    // Generate complete execution trace for (n, meetings)
+    function buildExecutionTrace(n, rawMeetings) {
+      const trace = [];
+      const meetingsCopy = rawMeetings.map((m, idx) => ({
+        id: idx,
+        origStart: m[0],
+        origEnd: m[1],
+        status: "pending", // pending | active | done
+        actualStart: null,
+        actualEnd: null,
+        assignedRoom: null,
+        delayed: false
+      }));
+
+      let available = [];
+      let used = [];
+      let count = new Array(n).fill(0);
+      let scheduleBlocks = []; // { id, room, origStart, origEnd, actualStart, actualEnd, delayed }
+
+      const snapshot = (activeLine, explanation, extra = {}) => {
+        trace.push({
+          activeLine,
+          explanation,
+          n,
+          meetings: meetingsCopy.map(m => ({ ...m })),
+          available: [...available],
+          used: used.map(u => [...u]),
+          count: [...count],
+          scheduleBlocks: scheduleBlocks.map(b => ({ ...b })),
+          activeMeetingIdx: extra.activeMeetingIdx ?? null,
+          curStart: extra.curStart ?? null,
+          curEnd: extra.curEnd ?? null,
+          origEnd: extra.origEnd ?? null,
+          timeCursor: extra.timeCursor ?? null,
+          highlightedRoom: extra.highlightedRoom ?? null,
+          winnerRoom: extra.winnerRoom ?? null
+        });
+      };
+
+      // Step 0: Initial state before line 3
+      snapshot(2, `Called mostBooked(n=${n}, meetings) with ${meetingsCopy.length} meetings.`);
+
+      // Line 3: meetings.sort()
+      meetingsCopy.sort((a, b) => (a.origStart !== b.origStart ? a.origStart - b.origStart : a.origEnd - b.origEnd));
+      snapshot(3, `Sorted meetings in ascending order of start time.`);
+
+      // Line 5: available = [i for i in range(n)]
+      available = Array.from({ length: n }, (_, i) => i);
+      snapshot(5, `Initialized available min-heap with all ${n} rooms: [${available.join(", ")}].`);
+
+      // Line 6: used = []
+      used = [];
+      snapshot(6, `Initialized empty used min-heap to track (end_time, room_number) pairs.`);
+
+      // Line 7: count = [0] * n
+      count = new Array(n).fill(0);
+      snapshot(7, `Initialized count array of size ${n} with zeros to tally meetings per room.`);
+
+      // Loop over meetings
+      for (let idx = 0; idx < meetingsCopy.length; idx++) {
+        const m = meetingsCopy[idx];
+        m.status = "active";
+        let start = m.origStart;
+        let end = m.origEnd;
+        const duration = end - start;
+
+        snapshot(9, `Pick next meeting [${start}, ${end}) (duration = ${duration}).`, {
+          activeMeetingIdx: idx,
+          curStart: start,
+          curEnd: end,
+          origEnd: m.origEnd,
+          timeCursor: start
+        });
+
+        // Line 11: while used and start >= used[0][0]:
+        if (!used.length || start < used[0][0]) {
+          const reason = !used.length
+            ? "used heap is empty"
+            : `earliest busy room ends at ${used[0][0]} > start (${start})`;
+          snapshot(11, `Check finished rooms: ${reason} — no rooms freed yet.`, {
+            activeMeetingIdx: idx,
+            curStart: start,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: start
+          });
+        }
+
+        while (used.length > 0 && start >= used[0][0]) {
+          snapshot(11, `Earliest busy room finishes at ${used[0][0]} <= current start ${start}.`, {
+            activeMeetingIdx: idx,
+            curStart: start,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: start
+          });
+
+          const [finishedEnd, freedRoom] = heapPopTuple(used);
+          snapshot(12, `Popped (${finishedEnd}, Room ${freedRoom}) from used heap.`, {
+            activeMeetingIdx: idx,
+            curStart: start,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: start,
+            highlightedRoom: freedRoom
+          });
+
+          heapPushNum(available, freedRoom);
+          snapshot(13, `Pushed Room ${freedRoom} back into available min-heap.`, {
+            activeMeetingIdx: idx,
+            curStart: start,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: start,
+            highlightedRoom: freedRoom
+          });
+        }
+
+        // Line 15: if not available:
+        if (available.length === 0) {
+          snapshot(15, `All ${n} rooms are busy (available is empty)! This meeting must be delayed.`, {
+            activeMeetingIdx: idx,
+            curStart: start,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: start
+          });
+
+          const [endTime, freedRoom] = heapPopTuple(used);
+          snapshot(16, `Popped earliest finishing room from used: Room ${freedRoom} frees up at t = ${endTime}.`, {
+            activeMeetingIdx: idx,
+            curStart: start,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: endTime,
+            highlightedRoom: freedRoom
+          });
+
+          end = endTime + (end - start);
+          m.delayed = true;
+          m.actualStart = endTime;
+          m.actualEnd = end;
+          snapshot(17, `Delayed meeting shifts to [${endTime}, ${end}) preserving duration ${duration} (new end = ${endTime} + ${duration} = ${end}).`, {
+            activeMeetingIdx: idx,
+            curStart: endTime,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: endTime,
+            highlightedRoom: freedRoom
+          });
+
+          heapPushNum(available, freedRoom);
+          snapshot(18, `Pushed Room ${freedRoom} into available so it can be assigned.`, {
+            activeMeetingIdx: idx,
+            curStart: endTime,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: endTime,
+            highlightedRoom: freedRoom
+          });
+        } else {
+          m.delayed = false;
+          m.actualStart = start;
+          m.actualEnd = end;
+          snapshot(15, `available is non-empty ([${available.join(", ")}]) — no delay needed.`, {
+            activeMeetingIdx: idx,
+            curStart: start,
+            curEnd: end,
+            origEnd: m.origEnd,
+            timeCursor: start
+          });
+        }
+
+        // Line 20: room = heapq.heappop(available)
+        const chosenRoom = heapPopNum(available);
+        m.assignedRoom = chosenRoom;
+        snapshot(20, `Popped lowest-numbered available room: Room ${chosenRoom}.`, {
+          activeMeetingIdx: idx,
+          curStart: m.actualStart,
+          curEnd: m.actualEnd,
+          origEnd: m.origEnd,
+          timeCursor: m.actualStart,
+          highlightedRoom: chosenRoom
+        });
+
+        // Line 21: heapq.heappush(used, (end, room))
+        heapPushTuple(used, [m.actualEnd, chosenRoom]);
+        scheduleBlocks.push({
+          id: m.id,
+          room: chosenRoom,
+          origStart: m.origStart,
+          origEnd: m.origEnd,
+          actualStart: m.actualStart,
+          actualEnd: m.actualEnd,
+          delayed: m.delayed
+        });
+        snapshot(21, `Scheduled [${m.actualStart}, ${m.actualEnd}) in Room ${chosenRoom} and pushed (${m.actualEnd}, ${chosenRoom}) to used.`, {
+          activeMeetingIdx: idx,
+          curStart: m.actualStart,
+          curEnd: m.actualEnd,
+          origEnd: m.origEnd,
+          timeCursor: m.actualStart,
+          highlightedRoom: chosenRoom
+        });
+
+        // Line 22: count[room] += 1
+        count[chosenRoom] += 1;
+        m.status = "done";
+        snapshot(22, `Incremented count[${chosenRoom}] to ${count[chosenRoom]}.`, {
+          activeMeetingIdx: idx,
+          curStart: m.actualStart,
+          curEnd: m.actualEnd,
+          origEnd: m.origEnd,
+          timeCursor: m.actualStart,
+          highlightedRoom: chosenRoom
+        });
+      }
+
+      // Line 23: return count.index(max(count))
+      const maxCount = Math.max(...count);
+      const winner = count.indexOf(maxCount);
+      snapshot(23, `Done! Maximum meetings hosted is ${maxCount}. Lowest room index with ${maxCount} meetings is Room ${winner}.`, {
+        winnerRoom: winner
+      });
+
+      return trace;
+    }
+
+    // Render static code skeleton once using safe DOM APIs
+    function initCodePanel() {
+      const container = document.getElementById("code-container");
+      container.textContent = "";
+
+      PYTHON_CODE.forEach(row => {
+        const lineDiv = document.createElement("div");
+        lineDiv.id = `code-line-${row.line}`;
+        lineDiv.className = "flex items-start px-2.5 py-0.5 rounded-md border-l-2 border-transparent transition-colors duration-150";
+
+        const lineNumSpan = document.createElement("span");
+        lineNumSpan.className = "w-7 shrink-0 text-right pr-3 text-slate-600 select-none";
+        lineNumSpan.textContent = String(row.line);
+
+        lineDiv.appendChild(lineNumSpan);
+        lineDiv.appendChild(buildHighlightedCodeNode(row.text));
+        container.appendChild(lineDiv);
+      });
+    }
+
+    // Render current step state across all panels
+    function renderStep() {
+      const state = steps[currentStepIdx];
+      if (!state) return;
+
+      // 1. Step Badge & Explanation
+      document.getElementById("step-badge").textContent = `Step ${currentStepIdx} / ${steps.length - 1}`;
+      document.getElementById("step-explanation").innerHTML = state.explanation;
+      document.getElementById("active-line-pill").textContent = `Line ${state.activeLine}`;
+
+      // Buttons enabled/disabled
+      document.getElementById("btn-prev").disabled = currentStepIdx === 0;
+      document.getElementById("btn-next").disabled = currentStepIdx === steps.length - 1;
+
+      // 2. Highlight active Python code line
+      PYTHON_CODE.forEach(row => {
+        const el = document.getElementById(`code-line-${row.line}`);
+        if (!el) return;
+        if (row.line === state.activeLine) {
+          el.classList.add("bg-indigo-500/20", "border-indigo-400");
+          el.classList.remove("border-transparent");
+        } else {
+          el.classList.remove("bg-indigo-500/20", "border-indigo-400");
+          el.classList.add("border-transparent");
+        }
+      });
+
+      // 3. Current variables bar
+      const varsEl = document.getElementById("current-vars");
+      if (state.curStart !== null) {
+        const isShifted = state.curEnd !== state.origEnd;
+        varsEl.innerHTML = `
+          <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">start=${state.curStart}</span>
+          <span class="px-2 py-0.5 rounded ${isShifted ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'}">end=${state.curEnd}${isShifted ? ` (was ${state.origEnd})` : ''}</span>
+        `;
+      } else {
+        varsEl.innerHTML = `<span class="text-slate-500">No active meeting</span>`;
+      }
+
+      // 4. Meetings Queue
+      const queueEl = document.getElementById("meetings-queue");
+      queueEl.innerHTML = state.meetings.map((m, idx) => {
+        let cardStyle = "bg-slate-950 border-slate-800 text-slate-300";
+        let badge = "";
+        if (idx === state.activeMeetingIdx && m.status !== "done") {
+          cardStyle = "bg-indigo-500/20 border-indigo-400 text-white ring-1 ring-indigo-400/50 animate-pop";
+          badge = `<span class="text-[10px] font-bold uppercase text-indigo-300">Active</span>`;
+        } else if (m.status === "done") {
+          cardStyle = "bg-slate-950/50 border-slate-800/70 text-slate-500";
+          badge = `<span class="text-[10px] font-semibold ${m.delayed ? 'text-amber-400' : 'text-emerald-400'}">R${m.assignedRoom}${m.delayed ? ' · delayed' : ''}</span>`;
+        } else {
+          badge = `<span class="text-[10px] text-slate-500">Queued</span>`;
+        }
+
+        const intervalText = m.delayed && m.actualStart !== null
+          ? `<span class="line-through text-slate-500 mr-1">[${m.origStart},${m.origEnd})</span><span class="text-amber-300 font-semibold">[${m.actualStart},${m.actualEnd})</span>`
+          : `<span>[${m.origStart}, ${m.origEnd})</span>`;
+
+        return `
+          <div class="px-3 py-1.5 rounded-xl border ${cardStyle} font-mono-code text-xs flex flex-col gap-0.5 transition">
+            <div class="flex items-center justify-between gap-3">
+              ${intervalText}
+              ${badge}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 5. available Min-Heap
+      const availEl = document.getElementById("available-heap");
+      if (state.available.length === 0) {
+        availEl.innerHTML = `<span class="text-xs font-mono-code text-rose-400/90 bg-rose-500/10 border border-rose-500/25 px-2.5 py-1 rounded-lg">[] (empty — triggers delay!)</span>`;
+      } else {
+        availEl.innerHTML = state.available.map((room, i) => `
+          <div class="px-3 py-1.5 rounded-xl font-mono-code text-xs font-bold border transition animate-pop ${
+            i === 0
+              ? "bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-sm shadow-emerald-950"
+              : "bg-slate-950 border-slate-700 text-slate-300"
+          }">
+            ${i === 0 ? "top → " : ""}Room ${room}
+          </div>
+        `).join("");
+      }
+
+      // 6. used Min-Heap
+      const usedEl = document.getElementById("used-heap");
+      if (state.used.length === 0) {
+        usedEl.innerHTML = `<span class="text-xs font-mono-code text-slate-500 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg">[] (empty)</span>`;
+      } else {
+        usedEl.innerHTML = state.used.map(([endT, room], i) => `
+          <div class="px-2.5 py-1.5 rounded-xl font-mono-code text-xs border transition animate-pop ${
+            i === 0
+              ? "bg-amber-500/20 border-amber-400 text-amber-200"
+              : "bg-slate-950 border-slate-700 text-slate-300"
+          }">
+            ${i === 0 ? "min → " : ""}(<span class="font-bold">${endT}</span>, R${room})
+          </div>
+        `).join("");
+      }
+
+      // 7. count Array
+      const maxVal = Math.max(...state.count);
+      const leaderIdx = state.count.indexOf(maxVal);
+      document.getElementById("leader-badge").textContent = maxVal > 0 ? `leader: Room ${leaderIdx}` : "leader: —";
+
+      const countEl = document.getElementById("count-array");
+      countEl.innerHTML = state.count.map((c, roomIdx) => {
+        const isWinner = state.winnerRoom === roomIdx;
+        const isHighlighted = state.highlightedRoom === roomIdx;
+        let boxClass = "bg-slate-950 border-slate-800 text-slate-300";
+        if (isWinner) {
+          boxClass = "bg-emerald-500/25 border-emerald-400 text-emerald-200 ring-2 ring-emerald-400/50";
+        } else if (isHighlighted) {
+          boxClass = "bg-indigo-500/25 border-indigo-400 text-white";
+        }
+        return `
+          <div class="px-2.5 py-1.5 rounded-xl border ${boxClass} font-mono-code flex items-center justify-between transition">
+            <span class="text-[11px] text-slate-400">R${roomIdx}</span>
+            <span class="text-sm font-bold">${c}</span>
+          </div>
+        `;
+      }).join("");
+
+      // 8. Gantt Timeline
+      renderTimeline(state);
+    }
+
+    function renderTimeline(state) {
+      const container = document.getElementById("timeline-content");
+
+      // Compute max time across original meetings and scheduled blocks
+      let maxTime = 1;
+      state.meetings.forEach(m => {
+        if (m.origEnd > maxTime) maxTime = m.origEnd;
+        if (m.actualEnd && m.actualEnd > maxTime) maxTime = m.actualEnd;
+      });
+      state.scheduleBlocks.forEach(b => {
+        if (b.actualEnd > maxTime) maxTime = b.actualEnd;
+      });
+
+      // Choose clean tick interval
+      const tickStep = maxTime <= 15 ? 1 : maxTime <= 30 ? 2 : 5;
+      let ticksHtml = "";
+      for (let t = 0; t <= maxTime; t += tickStep) {
+        const pct = (t / maxTime) * 100;
+        ticksHtml += `
+          <div class="absolute top-0 bottom-0 border-l border-slate-800/80 pointer-events-none" style="left: ${pct}%;">
+            <span class="absolute -top-5 -translate-x-1/2 text-[10px] font-mono-code text-slate-500">${t}</span>
+          </div>
+        `;
+      }
+
+      // Vertical current-time cursor
+      let cursorHtml = "";
+      if (state.timeCursor !== null && state.timeCursor <= maxTime) {
+        const cursorPct = (state.timeCursor / maxTime) * 100;
+        cursorHtml = `
+          <div class="absolute top-0 bottom-0 w-0.5 bg-cyan-400 z-20 pointer-events-none transition-all duration-200" style="left: ${cursorPct}%;">
+            <span class="absolute -top-5 -translate-x-1/2 px-1 rounded bg-cyan-500 text-slate-950 font-mono-code text-[10px] font-bold">t=${state.timeCursor}</span>
+          </div>
+        `;
+      }
+
+      // Build track per room
+      let rowsHtml = "";
+      for (let r = 0; r < state.n; r++) {
+        const roomBlocks = state.scheduleBlocks.filter(b => b.room === r);
+        const isWinner = state.winnerRoom === r;
+
+        const blocksHtml = roomBlocks.map(b => {
+          const leftPct = (b.actualStart / maxTime) * 100;
+          const widthPct = ((b.actualEnd - b.actualStart) / maxTime) * 100;
+
+          let ghostHtml = "";
+          if (b.delayed) {
+            const origLeftPct = (b.origStart / maxTime) * 100;
+            const origWidthPct = ((b.origEnd - b.origStart) / maxTime) * 100;
+            ghostHtml = `
+              <div title="Original requested slot [${b.origStart}, ${b.origEnd})"
+                   class="absolute top-1.5 bottom-1.5 rounded-lg border border-dashed border-rose-400/70 bg-rose-500/10 pointer-events-none"
+                   style="left: ${origLeftPct}%; width: ${origWidthPct}%;">
+              </div>
+            `;
+          }
+
+          const barColors = b.delayed
+            ? "bg-amber-500/85 border-amber-300 text-slate-950"
+            : "bg-indigo-500/85 border-indigo-300 text-white";
+
+          return `
+            ${ghostHtml}
+            <div title="Room ${r}: [${b.actualStart}, ${b.actualEnd})${b.delayed ? ` (delayed from [${b.origStart}, ${b.origEnd}))` : ''}"
+                 class="absolute top-1.5 bottom-1.5 rounded-lg border ${barColors} font-mono-code text-[11px] font-bold flex items-center justify-center overflow-hidden px-1 shadow-md animate-pop z-10"
+                 style="left: ${leftPct}%; width: ${widthPct}%;">
+              [${b.actualStart},${b.actualEnd})
+            </div>
+          `;
+        }).join("");
+
+        rowsHtml += `
+          <div class="flex items-center gap-3">
+            <div class="w-20 shrink-0 flex items-center justify-between px-2.5 py-2 rounded-lg font-mono-code text-xs font-semibold ${
+              isWinner
+                ? "bg-emerald-500/20 border border-emerald-400 text-emerald-300"
+                : "bg-slate-900 border border-slate-800 text-slate-300"
+            }">
+              <span>Room ${r}</span>
+              <span class="text-[10px] text-slate-400">(${state.count[r]})</span>
+            </div>
+            <div class="relative flex-1 h-11 rounded-xl bg-slate-900/90 border border-slate-800/90">
+              ${ticksHtml}
+              ${cursorHtml}
+              ${blocksHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `<div class="pt-5 space-y-2.5">${rowsHtml}</div>`;
+    }
+
+    // Navigation & Playback Controls
+    function nextStep() {
+      if (currentStepIdx < steps.length - 1) {
+        currentStepIdx++;
+        renderStep();
+      } else {
+        stopAutoPlay();
+      }
+    }
+
+    function prevStep() {
+      stopAutoPlay();
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderStep();
+      }
+    }
+
+    function resetSteps() {
+      stopAutoPlay();
+      currentStepIdx = 0;
+      renderStep();
+    }
+
+    function toggleAutoPlay() {
+      if (autoPlayTimer) {
+        stopAutoPlay();
+      } else {
+        if (currentStepIdx >= steps.length - 1) {
+          currentStepIdx = 0;
+          renderStep();
+        }
+        document.getElementById("play-icon").textContent = "❚❚";
+        document.getElementById("play-label").textContent = "Pause";
+        const intervalMs = Math.round(950 / speedMultiplier);
+        autoPlayTimer = setInterval(() => {
+          if (currentStepIdx < steps.length - 1) {
+            currentStepIdx++;
+            renderStep();
+          } else {
+            stopAutoPlay();
+          }
+        }, intervalMs);
+      }
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+      document.getElementById("play-icon").textContent = "▶";
+      document.getElementById("play-label").textContent = "Auto Play";
+    }
+
+    function cycleSpeed() {
+      const speeds = [1, 1.5, 2];
+      const nextIdx = (speeds.indexOf(speedMultiplier) + 1) % speeds.length;
+      speedMultiplier = speeds[nextIdx];
+      document.getElementById("btn-speed").textContent = `${speedMultiplier}x`;
+      if (autoPlayTimer) {
+        stopAutoPlay();
+        toggleAutoPlay();
+      }
+    }
+
+    // Presets & Custom Input Handlers
+    function loadPreset(key) {
+      stopAutoPlay();
+      const preset = PRESETS[key];
+      if (!preset) return;
+
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.classList.remove("bg-indigo-600", "text-white", "border-indigo-500");
+        btn.classList.add("bg-slate-800", "text-slate-300", "border-slate-700");
+      });
+      const activeBtn = document.getElementById(`preset-${key}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("bg-slate-800", "text-slate-300", "border-slate-700");
+        activeBtn.classList.add("bg-indigo-600", "text-white", "border-indigo-500");
+      }
+
+      currentN = preset.n;
+      currentMeetings = preset.meetings.map(m => [...m]);
+      document.getElementById("input-n").value = currentN;
+      document.getElementById("input-meetings").value = JSON.stringify(currentMeetings);
+      document.getElementById("input-error").classList.add("hidden");
+
+      steps = buildExecutionTrace(currentN, currentMeetings);
+      currentStepIdx = 0;
+      renderStep();
+    }
+
+    function toggleCustomDrawer() {
+      const drawer = document.getElementById("custom-drawer");
+      drawer.classList.toggle("hidden");
+    }
+
+    function applyCustomInput() {
+      stopAutoPlay();
+      const errEl = document.getElementById("input-error");
+      errEl.classList.add("hidden");
+
+      try {
+        const nVal = parseInt(document.getElementById("input-n").value, 10);
+        if (isNaN(nVal) || nVal < 1 || nVal > 8) {
+          throw new Error("Please enter n between 1 and 8 for clear visualization.");
+        }
+        const parsedMeetings = JSON.parse(document.getElementById("input-meetings").value);
+        if (!Array.isArray(parsedMeetings) || parsedMeetings.length === 0 || parsedMeetings.length > 15) {
+          throw new Error("Provide a non-empty array of up to 15 [start, end] intervals.");
+        }
+        const starts = new Set();
+        for (const pair of parsedMeetings) {
+          if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== "number" || typeof pair[1] !== "number") {
+            throw new Error("Each meeting must be a [start, end] pair of numbers.");
+          }
+          if (pair[0] < 0 || pair[1] <= pair[0]) {
+            throw new Error(`Invalid interval [${pair[0]}, ${pair[1]}): require 0 <= start < end.`);
+          }
+          if (starts.has(pair[0])) {
+            throw new Error(`Duplicate start time ${pair[0]}: problem guarantees unique start[i].`);
+          }
+          starts.add(pair[0]);
+        }
+
+        document.querySelectorAll(".preset-btn").forEach(btn => {
+          btn.classList.remove("bg-indigo-600", "text-white", "border-indigo-500");
+          btn.classList.add("bg-slate-800", "text-slate-300", "border-slate-700");
+        });
+
+        currentN = nVal;
+        currentMeetings = parsedMeetings;
+        steps = buildExecutionTrace(currentN, currentMeetings);
+        currentStepIdx = 0;
+        renderStep();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    // Keyboard shortcuts (Left / Right / Space)
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        nextStep();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevStep();
+      } else if (e.key === " ") {
+        e.preventDefault();
+        toggleAutoPlay();
+      }
+    });
+
+    // Initialize on load
+    window.onload = function () {
+      initCodePanel();
+      loadPreset("ex1");
+    };
+  </script>
+</body>
+</html>
