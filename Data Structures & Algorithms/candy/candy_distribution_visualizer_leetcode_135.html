@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Candy (LeetCode 135) — Two-Pass Greedy Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#0b0e14',
+              900: '#0f172a',
+              850: '#162033',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+    .code-line.active-init {
+      background-color: rgba(56, 189, 248, 0.14);
+      border-left-color: #38bdf8;
+    }
+    .code-line.active-pass1 {
+      background-color: rgba(52, 211, 153, 0.15);
+      border-left-color: #34d399;
+    }
+    .code-line.active-pass2 {
+      background-color: rgba(192, 132, 252, 0.16);
+      border-left-color: #c084fc;
+    }
+    .code-line.active-skip {
+      background-color: rgba(148, 163, 184, 0.12);
+      border-left-color: #94a3b8;
+    }
+    .code-line.active-done {
+      background-color: rgba(251, 191, 36, 0.16);
+      border-left-color: #fbbf24;
+    }
+    @keyframes popCandy {
+      0% { transform: scale(0.6); opacity: 0.4; }
+      70% { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .candy-pop {
+      animation: popCandy 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-surface-900/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-white font-mono font-bold text-sm">
+          135
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Candy</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/25">
+              Greedy • Hard
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Two-Pass Greedy Visualizer (<span class="text-emerald-400">Left → Right</span> &amp; <span class="text-purple-400">Right → Left</span>)</p>
+        </div>
+      </div>
+
+      <!-- Preset Test Cases -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="loadPreset(0)" id="preset-0" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">[4,3,5]</span> <span class="text-amber-400 font-mono ml-1">→ 5</span>
+        </button>
+        <button onclick="loadPreset(1)" id="preset-1" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">[1,0,2]</span> <span class="text-amber-400 font-mono ml-1">→ 5</span>
+        </button>
+        <button onclick="loadPreset(2)" id="preset-2" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">[1,2,2]</span> <span class="text-amber-400 font-mono ml-1">→ 4</span>
+        </button>
+        <button onclick="loadPreset(3)" id="preset-3" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">[1,3,2,2,1]</span> <span class="text-amber-400 font-mono ml-1">→ 7</span>
+        </button>
+        <button onclick="loadPreset(4)" id="preset-4" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-slate-700 bg-surface-800 text-slate-300 hover:bg-surface-700">
+          <span class="font-mono">[1,2,87,87,87,2,1]</span> <span class="text-amber-400 font-mono ml-1">→ 13</span>
+        </button>
+        <button onclick="toggleCustomPanel()" id="custom-toggle-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          Custom
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Custom Input Bar -->
+    <div id="custom-input-panel" class="hidden border-t border-slate-800 bg-surface-950/95 px-4 sm:px-6 py-3.5">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+        <div class="flex-1">
+          <label class="block text-xs font-medium text-slate-400 mb-1">
+            Input <code class="font-mono text-sky-300">ratings</code> (comma-separated integers or JSON array, 1 to 14 children)
+          </label>
+          <input id="input-ratings" type="text" value="[4, 3, 5]" placeholder="e.g. 4, 3, 5 or [1, 3, 2, 2, 1]"
+            class="w-full px-3 py-2 rounded-lg bg-surface-850 border border-slate-700 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <button onclick="applyCustomInput()"
+          class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20 whitespace-nowrap">
+          Load &amp; Visualize
+        </button>
+      </div>
+      <div id="custom-error" class="hidden max-w-7xl mx-auto mt-2 text-xs text-rose-400 font-medium"></div>
+    </div>
+  </header>
+
+  <!-- Playback Controls Toolbar -->
+  <div class="border-b border-slate-800/80 bg-surface-850/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button onclick="resetSteps()" title="Reset to Step 0"
+          class="p-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-300 border border-slate-700/80 transition" id="btn-reset">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        </button>
+
+        <button onclick="stepBackward()" id="btn-prev"
+          class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+          Prev
+        </button>
+
+        <button onclick="togglePlay()" id="btn-play"
+          class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition shadow-md shadow-sky-500/20">
+          <svg id="icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+          <svg id="icon-pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+          <span id="play-label">Auto Play</span>
+        </button>
+
+        <button onclick="stepForward()" id="btn-next"
+          class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          Next
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+
+      <!-- Progress & Speed -->
+      <div class="flex items-center gap-4 text-xs text-slate-400">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">Speed</span>
+          <input id="speed-slider" type="range" min="250" max="1800" step="50" value="950"
+            class="w-24 accent-sky-500 cursor-pointer" />
+          <span id="speed-display" class="font-mono text-slate-300 w-11">1.0x</span>
+        </div>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <div class="font-mono">
+          Step <span id="step-counter" class="text-white font-semibold">0</span> / <span id="step-total">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Column: Visual Dashboard (7 cols on lg) -->
+    <div class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Phase Stepper & Step Explanation Card -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-4 sm:p-5 shadow-xl relative overflow-hidden">
+        <div id="explanation-accent" class="absolute top-0 left-0 bottom-0 w-1.5 bg-sky-500 transition-colors duration-300"></div>
+
+        <!-- Phase Pill Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-800/80">
+          <div class="flex items-center gap-1.5 text-[11px] font-mono">
+            <span id="phase-pill-init" class="px-2 py-0.5 rounded-md border transition">1. Init [1..1]</span>
+            <span class="text-slate-600">→</span>
+            <span id="phase-pill-pass1" class="px-2 py-0.5 rounded-md border transition">2. Pass L→R</span>
+            <span class="text-slate-600">→</span>
+            <span id="phase-pill-pass2" class="px-2 py-0.5 rounded-md border transition">3. Pass R→L</span>
+            <span class="text-slate-600">→</span>
+            <span id="phase-pill-done" class="px-2 py-0.5 rounded-md border transition">4. Sum</span>
+          </div>
+          <span id="line-badge" class="text-xs font-mono text-slate-400">Line 3</span>
+        </div>
+
+        <!-- Detailed Narration -->
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="step-badge" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                Initialize
+              </span>
+              <span id="formula-callout" class="hidden px-2 py-0.5 rounded-md text-[11px] font-mono bg-surface-800 text-amber-300 border border-slate-700"></span>
+            </div>
+            <p id="explanation-text" class="text-sm sm:text-[15px] text-slate-100 leading-relaxed font-medium">
+              Initialize <code class="text-sky-300 font-mono">arr = [1] * len(ratings)</code> so every child starts with at least 1 candy.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Children Ratings & Candy Stacks Arena -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Children Ratings &amp; Allocated Candies (<code class="text-amber-400 font-mono">arr</code>)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Higher rating than an adjacent neighbor requires strictly more candies.</p>
+          </div>
+
+          <!-- Running Sum Pill -->
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-950 border border-slate-800 font-mono">
+            <span class="text-xs text-slate-400">sum(arr) =</span>
+            <span id="running-sum" class="text-base font-bold text-amber-400">3</span>
+          </div>
+        </div>
+
+        <!-- Neighbor Comparison Banner (appears during comparisons) -->
+        <div id="comparison-strip" class="mb-4 px-3.5 py-2.5 rounded-xl bg-surface-950 border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <span class="text-slate-400">Comparison: <span id="comp-expression" class="text-slate-200 font-semibold">None (Initialization)</span></span>
+          <span id="comp-verdict" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">Waiting</span>
+        </div>
+
+        <!-- Children Columns Grid -->
+        <div id="children-arena" class="grid gap-3 pt-4 pb-1 overflow-x-auto">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-4 text-xs text-slate-400">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-sky-400 inline-block"></span>
+            <span>Current pointer <code class="font-mono text-sky-300">i</code></span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>
+            <span>Compared neighbor (<code class="font-mono text-amber-300">i-1</code> or <code class="font-mono text-amber-300">i+1</code>)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-amber-500 to-rose-500 inline-block"></span>
+            <span>1 Candy unit</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Final Result Banner -->
+      <div id="result-banner" class="hidden rounded-2xl p-5 border border-amber-500/40 bg-amber-500/10 text-amber-100 shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl font-bold border border-amber-500/30">
+              🍬
+            </div>
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-amber-300/80" id="result-subtitle">sum([1, 2, 1]) = 4</div>
+              <div class="text-lg sm:text-xl font-bold tracking-tight text-white" id="result-title">Output: 5</div>
+            </div>
+          </div>
+          <button onclick="resetSteps()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">
+            Replay
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Python Code Panel & Live State (5 cols on lg) -->
+    <div class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-20">
+
+      <!-- Code Editor Card -->
+      <div class="rounded-2xl bg-[#131720] border border-slate-800 shadow-2xl overflow-hidden">
+        <div class="px-4 py-2.5 bg-surface-900 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">solution.py • Python3</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-500">O(n) Time • O(n) Space</span>
+        </div>
+
+        <!-- Exact Python Code Lines 1-12 -->
+        <div class="py-3 font-mono text-[13px] sm:text-sm leading-6 overflow-x-auto select-none" id="code-container">
+          <div id="code-line-1" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">1</span>
+            <span><span class="text-rose-400">class</span> <span class="text-amber-300">Solution</span>:</span>
+          </div>
+          <div id="code-line-2" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">2</span>
+            <span class="pl-4"><span class="text-rose-400">def</span> <span class="text-sky-300">candy</span>(<span class="text-orange-300">self</span>, ratings: List[<span class="text-sky-300">int</span>]) -&gt; <span class="text-sky-300">int</span>:</span>
+          </div>
+          <div id="code-line-3" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">3</span>
+            <span class="pl-8">arr = [<span class="text-purple-300">1</span>] * <span class="text-sky-300">len</span>(ratings)</span>
+          </div>
+          <div id="code-line-4" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">4</span>
+            <span>&nbsp;</span>
+          </div>
+          <div id="code-line-5" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">5</span>
+            <span class="pl-8"><span class="text-rose-400">for</span> i <span class="text-rose-400">in</span> <span class="text-sky-300">range</span>(<span class="text-purple-300">1</span>, <span class="text-sky-300">len</span>(ratings)):</span>
+          </div>
+          <div id="code-line-6" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">6</span>
+            <span class="pl-12"><span class="text-rose-400">if</span> ratings[i - <span class="text-purple-300">1</span>] &lt; ratings[i]:</span>
+          </div>
+          <div id="code-line-7" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">7</span>
+            <span class="pl-16">arr[i] = arr[i - <span class="text-purple-300">1</span>] + <span class="text-purple-300">1</span></span>
+          </div>
+          <div id="code-line-8" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">8</span>
+            <span>&nbsp;</span>
+          </div>
+          <div id="code-line-9" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">9</span>
+            <span class="pl-8"><span class="text-rose-400">for</span> i <span class="text-rose-400">in</span> <span class="text-sky-300">range</span>(<span class="text-sky-300">len</span>(ratings) - <span class="text-purple-300">2</span>, -<span class="text-purple-300">1</span>, -<span class="text-purple-300">1</span>):</span>
+          </div>
+          <div id="code-line-10" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">10</span>
+            <span class="pl-12"><span class="text-rose-400">if</span> ratings[i] &gt; ratings[i + <span class="text-purple-300">1</span>]:</span>
+          </div>
+          <div id="code-line-11" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">11</span>
+            <span class="pl-16">arr[i] = <span class="text-sky-300">max</span>(arr[i], arr[i + <span class="text-purple-300">1</span>] + <span class="text-purple-300">1</span>)</span>
+          </div>
+          <div id="code-line-12" class="code-line px-4 flex items-center">
+            <span class="w-7 text-slate-600 text-right pr-3 select-none text-xs">12</span>
+            <span class="pl-8"><span class="text-rose-400">return</span> <span class="text-sky-300">sum</span>(arr)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Variable Watch Panel -->
+      <div class="rounded-2xl bg-surface-900 border border-slate-800 p-4 shadow-xl">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Live Variables</h3>
+        <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">i (index)</div>
+            <div id="var-i" class="text-sky-300 font-bold text-sm">None</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">sum(arr)</div>
+            <div id="var-sum" class="text-amber-300 font-bold text-sm">0</div>
+          </div>
+          <div class="col-span-2 p-2.5 rounded-xl bg-surface-950 border border-slate-800/90">
+            <div class="text-slate-500 text-[11px] mb-0.5">arr (candies per child)</div>
+            <div id="var-arr" class="text-emerald-300 font-semibold text-xs sm:text-sm break-all">[1, 1, 1]</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Pass Greedy Intuition Card -->
+      <div class="rounded-2xl bg-surface-900/60 border border-slate-800/70 p-4 text-xs text-slate-400 leading-relaxed space-y-2">
+        <div>
+          <span class="font-semibold text-emerald-300">Pass 1 (Left → Right):</span>
+          Ensures every child with a higher rating than their <b>left</b> neighbor gets <code class="font-mono text-slate-200">arr[i - 1] + 1</code> candies.
+        </div>
+        <div>
+          <span class="font-semibold text-purple-300">Pass 2 (Right → Left):</span>
+          Ensures every child with a higher rating than their <b>right</b> neighbor gets more candies. We use <code class="font-mono text-amber-300">max(arr[i], arr[i + 1] + 1)</code> so we never shrink a candy count already earned from the left neighbor!
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // PRESET TEST CASES
+    // =========================================================================
+    const PRESETS = [
+      { ratings: [4, 3, 5], label: "Prompt Example" },
+      { ratings: [1, 0, 2], label: "LeetCode Example 1" },
+      { ratings: [1, 2, 2], label: "LeetCode Example 2" },
+      { ratings: [1, 3, 2, 2, 1], label: "Valley & Plateau" },
+      { ratings: [1, 2, 87, 87, 87, 2, 1], label: "Symmetric Peak" }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let currentRatings = [];
+    let steps = [];
+    let currentStepIdx = 0;
+    let isPlaying = false;
+    let playTimer = null;
+
+    // =========================================================================
+    // STEP GENERATOR (Exact line-by-line Python simulation)
+    // =========================================================================
+    function generateExecutionSteps(ratings) {
+      const n = ratings.length;
+      const recorded = [];
+      const arr = new Array(n).fill(1);
+
+      const pushStep = (overrides) => {
+        recorded.push({
+          line: 3,
+          phase: 'init', // 'init' | 'pass1' | 'pass2' | 'skip' | 'done'
+          badge: 'Initialize',
+          formula: '',
+          explanation: '',
+          activeIdx: null,
+          neighborIdx: null,
+          updatedIdx: null,
+          compExpr: 'None (Initialization)',
+          compVerdict: 'All set to 1',
+          compState: 'neutral', // 'neutral' | 'true' | 'false'
+          arr: [...arr],
+          varI: 'None',
+          isDone: false,
+          ...overrides
+        });
+      };
+
+      // Step 0: Line 3 -> arr = [1] * len(ratings)
+      pushStep({
+        line: 3,
+        phase: 'init',
+        badge: 'Initialize Array',
+        formula: `arr = [1] * ${n}`,
+        explanation: `Initialize <code>arr = [${arr.join(', ')}]</code> so every child starts with the mandatory minimum of <b>1</b> candy.`
+      });
+
+      // Pass 1: Left to Right -> for i in range(1, len(ratings))
+      for (let i = 1; i < n; i++) {
+        // Line 5: Loop header
+        pushStep({
+          line: 5,
+          phase: 'pass1',
+          badge: `Pass 1 (L→R) • i=${i}`,
+          activeIdx: i,
+          neighborIdx: i - 1,
+          compExpr: `ratings[${i - 1}] vs ratings[${i}]  (${ratings[i - 1]} vs ${ratings[i]})`,
+          compVerdict: 'Checking left neighbor',
+          compState: 'neutral',
+          varI: `${i}`,
+          explanation: `<b>Pass 1 (Left → Right):</b> Move pointer to child <code>i = ${i}</code> (rating <code>${ratings[i]}</code>) and compare with left neighbor <code>i - 1 = ${i - 1}</code> (rating <code>${ratings[i - 1]}</code>).`
+        });
+
+        // Line 6: if ratings[i - 1] < ratings[i]:
+        const isGreaterThanLeft = ratings[i - 1] < ratings[i];
+        pushStep({
+          line: 6,
+          phase: isGreaterThanLeft ? 'pass1' : 'skip',
+          badge: isGreaterThanLeft ? 'Condition True' : 'Condition False',
+          activeIdx: i,
+          neighborIdx: i - 1,
+          compExpr: `ratings[${i - 1}] (${ratings[i - 1]}) < ratings[${i}] (${ratings[i]})`,
+          compVerdict: isGreaterThanLeft ? 'True → Must give more!' : 'False → Keep arr[i]',
+          compState: isGreaterThanLeft ? 'true' : 'false',
+          varI: `${i}`,
+          explanation: isGreaterThanLeft
+            ? `<code>${ratings[i - 1]} &lt; ${ratings[i]}</code> is <b>True</b>! Child <code>${i}</code> has a higher rating than left neighbor <code>${i - 1}</code>, so they need strictly more candies.`
+            : `<code>${ratings[i - 1]} &lt; ${ratings[i]}</code> is <b>False</b> (${ratings[i - 1]} &ge; ${ratings[i]}). No increase needed from the left side.`
+        });
+
+        // Line 7: arr[i] = arr[i - 1] + 1
+        if (isGreaterThanLeft) {
+          const prevVal = arr[i];
+          arr[i] = arr[i - 1] + 1;
+          pushStep({
+            line: 7,
+            phase: 'pass1',
+            badge: 'Update arr[i]',
+            formula: `arr[${i}] = arr[${i - 1}] + 1 = ${arr[i - 1]} + 1 = ${arr[i]}`,
+            activeIdx: i,
+            neighborIdx: i - 1,
+            updatedIdx: i,
+            compExpr: `ratings[${i - 1}] (${ratings[i - 1]}) < ratings[${i}] (${ratings[i]})`,
+            compVerdict: `arr[${i}]: ${prevVal} → ${arr[i]}`,
+            compState: 'true',
+            varI: `${i}`,
+            explanation: `Set <code>arr[${i}] = arr[${i - 1}] + 1 = ${arr[i]}</code> so child <code>${i}</code> has 1 more candy than child <code>${i - 1}</code>.`
+          });
+        }
+      }
+
+      // Pass 2: Right to Left -> for i in range(len(ratings) - 2, -1, -1)
+      for (let i = n - 2; i >= 0; i--) {
+        // Line 9: Loop header
+        pushStep({
+          line: 9,
+          phase: 'pass2',
+          badge: `Pass 2 (R→L) • i=${i}`,
+          activeIdx: i,
+          neighborIdx: i + 1,
+          compExpr: `ratings[${i}] vs ratings[${i + 1}]  (${ratings[i]} vs ${ratings[i + 1]})`,
+          compVerdict: 'Checking right neighbor',
+          compState: 'neutral',
+          varI: `${i}`,
+          explanation: `<b>Pass 2 (Right → Left):</b> Move pointer to child <code>i = ${i}</code> (rating <code>${ratings[i]}</code>) and compare with right neighbor <code>i + 1 = ${i + 1}</code> (rating <code>${ratings[i + 1]}</code>).`
+        });
+
+        // Line 10: if ratings[i] > ratings[i + 1]:
+        const isGreaterThanRight = ratings[i] > ratings[i + 1];
+        pushStep({
+          line: 10,
+          phase: isGreaterThanRight ? 'pass2' : 'skip',
+          badge: isGreaterThanRight ? 'Condition True' : 'Condition False',
+          activeIdx: i,
+          neighborIdx: i + 1,
+          compExpr: `ratings[${i}] (${ratings[i]}) > ratings[${i + 1}] (${ratings[i + 1]})`,
+          compVerdict: isGreaterThanRight ? 'True → Take max()' : 'False → Keep arr[i]',
+          compState: isGreaterThanRight ? 'true' : 'false',
+          varI: `${i}`,
+          explanation: isGreaterThanRight
+            ? `<code>${ratings[i]} &gt; ${ratings[i + 1]}</code> is <b>True</b>! Child <code>${i}</code> beats right neighbor <code>${i + 1}</code>, so <code>arr[${i}]</code> must be at least <code>arr[${i + 1}] + 1 = ${arr[i + 1] + 1}</code>.`
+            : `<code>${ratings[i]} &gt; ${ratings[i + 1]}</code> is <b>False</b> (${ratings[i]} &le; ${ratings[i + 1]}). Right-neighbor constraint is already satisfied.`
+        });
+
+        // Line 11: arr[i] = max(arr[i], arr[i + 1] + 1)
+        if (isGreaterThanRight) {
+          const oldVal = arr[i];
+          const candidate = arr[i + 1] + 1;
+          arr[i] = Math.max(oldVal, candidate);
+          const keptOld = oldVal >= candidate;
+
+          pushStep({
+            line: 11,
+            phase: 'pass2',
+            badge: 'Take max()',
+            formula: `max(${oldVal}, ${arr[i + 1]} + 1) = max(${oldVal}, ${candidate}) = ${arr[i]}`,
+            activeIdx: i,
+            neighborIdx: i + 1,
+            updatedIdx: i,
+            compExpr: `ratings[${i}] (${ratings[i]}) > ratings[${i + 1}] (${ratings[i + 1]})`,
+            compVerdict: keptOld ? `Kept ${oldVal} (already ≥ ${candidate})` : `Updated: ${oldVal} → ${arr[i]}`,
+            compState: 'true',
+            varI: `${i}`,
+            explanation: keptOld
+              ? `<code>max(arr[${i}], arr[${i + 1}] + 1) = max(${oldVal}, ${candidate}) = ${arr[i]}</code>. Keeping <code>${oldVal}</code> preserves the Pass 1 requirement while already beating the right neighbor!`
+              : `<code>max(arr[${i}], arr[${i + 1}] + 1) = max(${oldVal}, ${candidate}) = ${arr[i]}</code>. Updated <code>arr[${i}]</code> from <code>${oldVal}</code> to <code>${arr[i]}</code>.`
+          });
+        }
+      }
+
+      // Final Line 12: return sum(arr)
+      const totalCandies = arr.reduce((acc, v) => acc + v, 0);
+      pushStep({
+        line: 12,
+        phase: 'done',
+        badge: 'Return Sum',
+        formula: `sum([${arr.join(', ')}]) = ${totalCandies}`,
+        compExpr: `Final candy distribution: [${arr.join(', ')}]`,
+        compVerdict: `Total = ${totalCandies}`,
+        compState: 'true',
+        varI: 'Done',
+        isDone: true,
+        explanation: `Both passes complete! Sum the minimum valid candy counts: <code>${arr.join(' + ')} = ${totalCandies}</code>.`
+      });
+
+      return recorded;
+    }
+
+    // =========================================================================
+    // RENDERING ENGINE
+    // =========================================================================
+    function renderCurrentStep() {
+      const step = steps[currentStepIdx];
+      if (!step) return;
+
+      // 1. Step Counter & Navigation Buttons
+      document.getElementById('step-counter').textContent = currentStepIdx;
+      document.getElementById('step-total').textContent = steps.length - 1;
+      document.getElementById('btn-prev').disabled = currentStepIdx === 0;
+      document.getElementById('btn-next').disabled = currentStepIdx === steps.length - 1;
+
+      // 2. Highlight Active Python Line
+      for (let l = 1; l <= 12; l++) {
+        const el = document.getElementById(`code-line-${l}`);
+        el.classList.remove('active-init', 'active-pass1', 'active-pass2', 'active-skip', 'active-done');
+        if (l === step.line) {
+          el.classList.add(`active-${step.phase}`);
+        }
+      }
+
+      // 3. Phase Pills Styling
+      const phases = ['init', 'pass1', 'pass2', 'done'];
+      const effectivePhase = step.phase === 'skip'
+        ? (step.line <= 7 ? 'pass1' : 'pass2')
+        : step.phase;
+
+      phases.forEach(p => {
+        const pill = document.getElementById(`phase-pill-${p}`);
+        if (p === effectivePhase) {
+          if (p === 'init') pill.className = 'px-2 py-0.5 rounded-md border border-sky-400 bg-sky-500/20 text-sky-200 font-semibold transition';
+          else if (p === 'pass1') pill.className = 'px-2 py-0.5 rounded-md border border-emerald-400 bg-emerald-500/20 text-emerald-200 font-semibold transition';
+          else if (p === 'pass2') pill.className = 'px-2 py-0.5 rounded-md border border-purple-400 bg-purple-500/20 text-purple-200 font-semibold transition';
+          else pill.className = 'px-2 py-0.5 rounded-md border border-amber-400 bg-amber-500/20 text-amber-200 font-semibold transition';
+        } else {
+          pill.className = 'px-2 py-0.5 rounded-md border border-slate-800 bg-surface-950 text-slate-500 transition';
+        }
+      });
+
+      // 4. Explanation Card & Accent
+      const accent = document.getElementById('explanation-accent');
+      const badge = document.getElementById('step-badge');
+      const formulaEl = document.getElementById('formula-callout');
+      document.getElementById('line-badge').textContent = `Line ${step.line}`;
+      document.getElementById('explanation-text').innerHTML = step.explanation;
+
+      const phaseTheme = {
+        init:  ['bg-sky-500',     'bg-sky-500/15 text-sky-300 border-sky-500/30'],
+        pass1: ['bg-emerald-500', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'],
+        pass2: ['bg-purple-500',  'bg-purple-500/15 text-purple-300 border-purple-500/30'],
+        skip:  ['bg-slate-500',   'bg-slate-500/15 text-slate-300 border-slate-500/30'],
+        done:  ['bg-amber-500',   'bg-amber-500/15 text-amber-300 border-amber-500/30']
+      };
+      const [accentBg, badgeCls] = phaseTheme[step.phase] || phaseTheme.init;
+      accent.className = `absolute top-0 left-0 bottom-0 w-1.5 ${accentBg} transition-colors duration-300`;
+      badge.className = `px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider border ${badgeCls}`;
+      badge.textContent = step.badge;
+
+      if (step.formula) {
+        formulaEl.textContent = step.formula;
+        formulaEl.classList.remove('hidden');
+      } else {
+        formulaEl.classList.add('hidden');
+      }
+
+      // 5. Live Variables & Running Sum
+      const currentSum = step.arr.reduce((a, b) => a + b, 0);
+      document.getElementById('running-sum').textContent = currentSum;
+      document.getElementById('var-i').textContent = step.varI;
+      document.getElementById('var-sum').textContent = currentSum;
+      document.getElementById('var-arr').textContent = `[${step.arr.join(', ')}]`;
+
+      // 6. Comparison Strip
+      document.getElementById('comp-expression').textContent = step.compExpr;
+      const verdictEl = document.getElementById('comp-verdict');
+      verdictEl.textContent = step.compVerdict;
+      if (step.compState === 'true') {
+        verdictEl.className = 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold';
+      } else if (step.compState === 'false') {
+        verdictEl.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+      } else {
+        verdictEl.className = 'px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20';
+      }
+
+      // 7. Render Children Arena (Ratings + Candy Stacks)
+      const arena = document.getElementById('children-arena');
+      const count = currentRatings.length;
+      arena.style.gridTemplateColumns = `repeat(${count}, minmax(76px, 1fr))`;
+
+      const maxCandyHeight = Math.max(...step.arr, 3);
+
+      arena.innerHTML = currentRatings.map((rating, idx) => {
+        const candies = step.arr[idx];
+        const isCurrent = step.activeIdx === idx;
+        const isNeighbor = step.neighborIdx === idx;
+        const isUpdated = step.updatedIdx === idx;
+
+        let cardBorder = 'bg-surface-950/90 border-slate-800';
+        let pointerTag = '';
+
+        if (isCurrent) {
+          cardBorder = effectivePhase === 'pass2'
+            ? 'bg-surface-850 border-purple-400 ring-2 ring-purple-400/30 shadow-lg'
+            : 'bg-surface-850 border-sky-400 ring-2 ring-sky-400/30 shadow-lg';
+          const tagBg = effectivePhase === 'pass2' ? 'bg-purple-500 text-slate-950' : 'bg-sky-400 text-slate-950';
+          pointerTag = `<span class="absolute -top-3 px-2 py-0.5 rounded-full ${tagBg} font-mono text-[10px] font-bold shadow">i = ${idx}</span>`;
+        } else if (isNeighbor) {
+          cardBorder = 'bg-amber-500/5 border-amber-400/60';
+          const relLabel = idx < step.activeIdx ? 'i - 1' : 'i + 1';
+          pointerTag = `<span class="absolute -top-3 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-mono text-[10px] font-semibold">${relLabel}</span>`;
+        }
+
+        // Visual candy tokens stacked vertically (cap visual tokens at 8 with "+N" overflow badge)
+        const visibleTokens = Math.min(candies, 8);
+        const tokensHtml = Array.from({ length: visibleTokens }).map((_, tIdx) => {
+          const isTopNewest = isUpdated && tIdx === visibleTokens - 1;
+          return `
+            <div class="w-full h-3.5 rounded-md bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 shadow-sm border border-amber-200/30 ${isTopNewest ? 'candy-pop ring-2 ring-white/60' : ''}"></div>
+          `;
+        }).join('');
+
+        return `
+          <div class="relative rounded-xl border p-3 flex flex-col items-center justify-between transition-all duration-200 ${cardBorder}">
+            ${pointerTag}
+
+            <!-- Index & Rating Header -->
+            <div class="w-full text-center border-b border-slate-800/80 pb-2 mb-2.5">
+              <div class="text-[10px] font-mono text-slate-500">idx ${idx}</div>
+              <div class="text-xs text-slate-400 mt-0.5">Rating</div>
+              <div class="text-lg sm:text-xl font-mono font-bold text-white">${rating}</div>
+            </div>
+
+            <!-- Candy Stack Area -->
+            <div class="w-full flex-1 flex flex-col-reverse justify-start gap-1 min-h-[112px] px-1 py-1 bg-surface-900/70 rounded-lg border border-slate-800/60">
+              ${tokensHtml}
+            </div>
+
+            <!-- arr[i] Count Footer -->
+            <div class="w-full text-center mt-2.5 pt-2 border-t border-slate-800/80">
+              <div class="text-[10px] font-mono text-slate-400">arr[${idx}]</div>
+              <div class="text-base sm:text-lg font-mono font-bold ${isUpdated ? 'text-emerald-300 scale-110' : 'text-amber-300'} transition-transform">
+                ${candies} 🍬
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 8. Show/Hide Final Result Banner
+      const resultBanner = document.getElementById('result-banner');
+      if (step.isDone) {
+        resultBanner.classList.remove('hidden');
+        document.getElementById('result-subtitle').textContent = `sum([${step.arr.join(', ')}]) = ${step.arr.join(' + ')} = ${currentSum}`;
+        document.getElementById('result-title').textContent = `Output: ${currentSum}`;
+      } else {
+        resultBanner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // PLAYBACK & CONTROLS
+    // =========================================================================
+    function stepForward() {
+      if (currentStepIdx < steps.length - 1) {
+        currentStepIdx++;
+        renderCurrentStep();
+      } else {
+        stopPlay();
+      }
+    }
+
+    function stepBackward() {
+      stopPlay();
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderCurrentStep();
+      }
+    }
+
+    function resetSteps() {
+      stopPlay();
+      currentStepIdx = 0;
+      renderCurrentStep();
+    }
+
+    function getDelayMs() {
+      const val = parseInt(document.getElementById('speed-slider').value, 10);
+      return 2050 - val;
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        stopPlay();
+      } else {
+        if (currentStepIdx >= steps.length - 1) {
+          currentStepIdx = 0;
+          renderCurrentStep();
+        }
+        isPlaying = true;
+        document.getElementById('icon-play').classList.add('hidden');
+        document.getElementById('icon-pause').classList.remove('hidden');
+        document.getElementById('play-label').textContent = 'Pause';
+        scheduleNextTick();
+      }
+    }
+
+    function scheduleNextTick() {
+      clearTimeout(playTimer);
+      if (!isPlaying) return;
+      playTimer = setTimeout(() => {
+        if (currentStepIdx < steps.length - 1) {
+          currentStepIdx++;
+          renderCurrentStep();
+          scheduleNextTick();
+        } else {
+          stopPlay();
+        }
+      }, getDelayMs());
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      clearTimeout(playTimer);
+      document.getElementById('icon-play').classList.remove('hidden');
+      document.getElementById('icon-pause').classList.add('hidden');
+      document.getElementById('play-label').textContent = 'Auto Play';
+    }
+
+    document.getElementById('speed-slider').addEventListener('input', () => {
+      const delay = getDelayMs();
+      const multiplier = (1000 / delay).toFixed(1);
+      document.getElementById('speed-display').textContent = `${multiplier}x`;
+      if (isPlaying) scheduleNextTick();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stopPlay();
+        stepForward();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepBackward();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // =========================================================================
+    // DATA LOADING & CUSTOM INPUT
+    // =========================================================================
+    function initializeVisualizer(ratings, activePresetIdx = -1) {
+      stopPlay();
+      currentRatings = ratings;
+      steps = generateExecutionSteps(ratings);
+      currentStepIdx = 0;
+
+      document.getElementById('input-ratings').value = JSON.stringify(ratings);
+      document.getElementById('custom-error').classList.add('hidden');
+
+      document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+        if (idx === activePresetIdx) {
+          btn.classList.add('ring-2', 'ring-amber-400', 'border-amber-400', 'bg-surface-700', 'text-white');
+        } else {
+          btn.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400', 'bg-surface-700', 'text-white');
+        }
+      });
+
+      renderCurrentStep();
+    }
+
+    function loadPreset(index) {
+      const p = PRESETS[index];
+      if (!p) return;
+      initializeVisualizer(p.ratings, index);
+    }
+
+    function toggleCustomPanel() {
+      document.getElementById('custom-input-panel').classList.toggle('hidden');
+    }
+
+    function applyCustomInput() {
+      const errEl = document.getElementById('custom-error');
+      const raw = document.getElementById('input-ratings').value.trim();
+
+      try {
+        let parsed;
+        if (raw.startsWith('[')) {
+          parsed = JSON.parse(raw);
+        } else {
+          parsed = raw.split(',').map(s => Number(s.trim()));
+        }
+
+        if (!Array.isArray(parsed) || parsed.length === 0 || parsed.length > 14) {
+          throw new Error('Please provide between 1 and 14 integer ratings.');
+        }
+        if (parsed.some(n => typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > 10000)) {
+          throw new Error('All ratings must be non-negative integers (0 to 10000).');
+        }
+
+        errEl.classList.add('hidden');
+        initializeVisualizer(parsed, -1);
+      } catch (err) {
+        errEl.textContent = `Invalid Input: ${err.message}`;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // Boot with Preset 0: [4, 3, 5] -> 5
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPreset(0);
+    });
+  </script>
+</body>
+</html>
