@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode 57: Insert Interval — Interactive Dry-Run Visualizer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for dark developer theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .interval-bar {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center font-mono font-bold text-slate-950 shadow-lg shadow-sky-500/20">
+          57
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+            LeetCode 57: Insert Interval — Interactive Dry-Run Visualizer
+          </h1>
+          <p class="text-xs text-slate-400">
+            NeetCode One-Pass Greedy Interval Merge • <span class="font-mono text-emerald-400">O(n)</span> Time • <span class="font-mono text-sky-400">O(n)</span> Space
+          </p>
+        </div>
+      </div>
+
+      <!-- Step Counter Badge -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+          Step 0 / 0
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Presets & Custom Input Card -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Preset Test Cases</h2>
+          <div id="presetButtons" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom JSON Input Row -->
+      <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-6">
+          <label for="intervalsInput" class="block text-xs font-mono text-slate-400 mb-1">
+            intervals <span class="text-slate-500">(sorted non-overlapping 2D array)</span>
+          </label>
+          <input
+            id="intervalsInput"
+            type="text"
+            value="[[1,3],[4,6]]"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+            placeholder="[[1,3],[4,6]]"
+          />
+        </div>
+        <div class="md:col-span-4">
+          <label for="newIntervalInput" class="block text-xs font-mono text-slate-400 mb-1">
+            newInterval <span class="text-slate-500">([start, end])</span>
+          </label>
+          <input
+            id="newIntervalInput"
+            type="text"
+            value="[2,5]"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+            placeholder="[2,5]"
+          />
+        </div>
+        <div class="md:col-span-2">
+          <button
+            id="loadCustomBtn"
+            class="w-full px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold text-sm transition shadow-lg shadow-sky-600/20 cursor-pointer"
+          >
+            Load / Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Validation Error Message Box (No alert()) -->
+      <div id="errorBox" class="hidden rounded-xl bg-rose-950/70 border border-rose-700/70 px-4 py-2.5 text-xs font-mono text-rose-200 flex items-center justify-between">
+        <span id="errorText">Invalid input format.</span>
+        <button id="dismissErrorBtn" class="text-rose-300 hover:text-white ml-4 font-bold">✕</button>
+      </div>
+    </section>
+
+    <!-- Playback Controls Bar -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="resetBtn"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer flex items-center gap-1.5"
+          title="Reset to Step 0"
+        >
+          <span>⟲</span> Reset
+        </button>
+        <button
+          id="prevBtn"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>◀</span> Step Back
+        </button>
+        <button
+          id="playPauseBtn"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition cursor-pointer flex items-center gap-1.5 min-w-[110px] justify-center"
+        >
+          <span id="playIcon">▶</span> <span id="playText">Play</span>
+        </button>
+        <button
+          id="nextBtn"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer flex items-center gap-1.5"
+        >
+          Step Forward <span>▶</span>
+        </button>
+      </div>
+
+      <!-- Speed Slider -->
+      <div class="flex items-center gap-3">
+        <label for="speedRange" class="text-xs font-mono text-slate-400">Speed:</label>
+        <input
+          id="speedRange"
+          type="range"
+          min="250"
+          max="2000"
+          step="250"
+          value="1000"
+          class="w-28 accent-sky-500 cursor-pointer"
+        />
+        <span id="speedLabel" class="text-xs font-mono text-sky-300 w-12">1.0x</span>
+      </div>
+    </section>
+
+    <!-- Visual Number Line / Timeline Section -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            Number Line & Interval Tracks
+          </h2>
+          <p class="text-xs text-slate-400">Watch how <code class="text-amber-300 font-mono">newInterval</code> compares against <code class="text-sky-300 font-mono">intervals[i]</code> and builds <code class="text-emerald-300 font-mono">res</code>.</p>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-3 h-3 rounded bg-slate-700 border border-slate-500 inline-block"></span> intervals[i]
+          </span>
+          <span class="flex items-center gap-1.5 text-sky-300">
+            <span class="w-3 h-3 rounded bg-sky-500/30 border border-sky-400 inline-block"></span> Active i
+          </span>
+          <span class="flex items-center gap-1.5 text-amber-300">
+            <span class="w-3 h-3 rounded bg-amber-500/30 border border-amber-400 inline-block"></span> newInterval
+          </span>
+          <span class="flex items-center gap-1.5 text-emerald-300">
+            <span class="w-3 h-3 rounded bg-emerald-500/30 border border-emerald-400 inline-block"></span> res[]
+          </span>
+        </div>
+      </div>
+
+      <!-- Timeline Container -->
+      <div class="overflow-x-auto pb-2">
+        <div id="timelineWrapper" class="min-w-[600px] bg-slate-950 border border-slate-800/90 rounded-xl p-4 sm:p-5 space-y-6 relative">
+          
+          <!-- Track 1: Input intervals[] -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-400 font-semibold">1. Input <span class="text-slate-200">intervals</span></span>
+              <span id="track1Hint" class="text-slate-500">Original sorted list</span>
+            </div>
+            <div id="intervalsTrack" class="relative h-12 bg-slate-900/70 rounded-lg border border-slate-800/80">
+              <!-- Bars rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Track 2: Dynamic newInterval -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-amber-400 font-semibold">2. Active <span class="text-amber-300">newInterval</span></span>
+              <span id="newIntervalBadge" class="text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded">
+                [2, 5]
+              </span>
+            </div>
+            <div id="newIntervalTrack" class="relative h-12 bg-slate-900/70 rounded-lg border border-slate-800/80">
+              <!-- Active newInterval bar rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Track 3: Result res[] -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-emerald-400 font-semibold">3. Output <span class="text-emerald-300">res</span></span>
+              <span id="resBadge" class="text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+                []
+              </span>
+            </div>
+            <div id="resTrack" class="relative h-12 bg-slate-900/70 rounded-lg border border-slate-800/80">
+              <!-- Result bars rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Number Line Axis -->
+          <div class="pt-1">
+            <div id="numberAxis" class="relative h-7 border-t border-slate-700">
+              <!-- Tick marks rendered dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Grid: Live Python Code (Left) & Variable Watch + Explanation (Right) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left: NeetCode Python Code Panel -->
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+        <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">solution.py — NeetCode Python</span>
+          </div>
+          <button
+            id="copyCodeBtn"
+            class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+          >
+            Copy Code
+          </button>
+        </div>
+
+        <div id="codeContainer" class="p-3 sm:p-4 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto space-y-0.5 flex-1">
+          <!-- Code lines injected via JS -->
+        </div>
+      </div>
+
+      <!-- Right: Live Variable Watch & Step Explanation -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- Step Explanation Card -->
+        <div id="explanationCard" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Current Step Explanation</h3>
+            <span id="branchPill" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+              INIT
+            </span>
+          </div>
+          <p id="stepExplanation" class="text-sm text-slate-200 leading-relaxed">
+            Ready to start dry-run. Click <strong>Step Forward</strong> or <strong>Play</strong>.
+          </p>
+        </div>
+
+        <!-- Live Variable Watch Table -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 flex-1">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Variable Watch</h3>
+          <div class="divide-y divide-slate-800/80 border border-slate-800 rounded-xl overflow-hidden bg-slate-950 font-mono text-xs sm:text-sm">
+            <div class="grid grid-cols-3 px-4 py-2.5">
+              <span class="text-slate-400">i</span>
+              <span id="watchI" class="col-span-2 text-sky-300 font-semibold">—</span>
+            </div>
+            <div class="grid grid-cols-3 px-4 py-2.5">
+              <span class="text-slate-400">intervals[i]</span>
+              <span id="watchCurrentInterval" class="col-span-2 text-slate-200 font-semibold">—</span>
+            </div>
+            <div class="grid grid-cols-3 px-4 py-2.5">
+              <span class="text-slate-400">newInterval</span>
+              <span id="watchNewInterval" class="col-span-2 text-amber-300 font-semibold">[2, 5]</span>
+            </div>
+            <div class="grid grid-cols-3 px-4 py-2.5">
+              <span class="text-slate-400">Condition</span>
+              <span id="watchCondition" class="col-span-2 text-slate-300">—</span>
+            </div>
+            <div class="grid grid-cols-3 px-4 py-2.5">
+              <span class="text-slate-400">res</span>
+              <span id="watchRes" class="col-span-2 text-emerald-300 font-semibold break-all">[]</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. PRESET TEST CASES & EXACT PYTHON SOURCE CODE
+    // =========================================================================
+    const PRESETS = [
+      {
+        name: "Example 1 (Merge All)",
+        intervals: [[1, 3], [4, 6]],
+        newInterval: [2, 5],
+      },
+      {
+        name: "Example 2 (No Overlap Middle)",
+        intervals: [[1, 2], [3, 5], [9, 10]],
+        newInterval: [6, 7],
+      },
+      {
+        name: "Classic LeetCode",
+        intervals: [[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]],
+        newInterval: [4, 8],
+      },
+      {
+        name: "Insert at Beginning",
+        intervals: [[3, 5], [6, 9]],
+        newInterval: [1, 2],
+      },
+      {
+        name: "Insert at End",
+        intervals: [[1, 2], [3, 5]],
+        newInterval: [6, 8],
+      },
+    ];
+
+    const PYTHON_LINES = [
+      { num: 1, indent: 0, text: 'class Solution:' },
+      { num: 2, indent: 1, text: 'def insert(self, intervals: List[List[int]], newInterval: List[int]) -> List[List[int]]:' },
+      { num: 3, indent: 2, text: 'res = []' },
+      { num: 4, indent: 2, text: '' },
+      { num: 5, indent: 2, text: 'for i in range(len(intervals)):' },
+      { num: 6, indent: 3, text: 'if newInterval[1] < intervals[i][0]:' },
+      { num: 7, indent: 4, text: 'res.append(newInterval)' },
+      { num: 8, indent: 4, text: 'return res + intervals[i:]' },
+      { num: 9, indent: 3, text: 'elif newInterval[0] > intervals[i][1]:' },
+      { num: 10, indent: 4, text: 'res.append(intervals[i])' },
+      { num: 11, indent: 3, text: 'else:' },
+      { num: 12, indent: 4, text: 'newInterval = [min(newInterval[0], intervals[i][0]), max(newInterval[1], intervals[i][1])]' },
+      { num: 13, indent: 2, text: '' },
+      { num: 14, indent: 2, text: 'res.append(newInterval)' },
+      { num: 15, indent: 2, text: 'return res' },
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      intervals: [[1, 3], [4, 6]],
+      newInterval: [2, 5],
+      steps: [],
+      currentStepIndex: 0,
+      isPlaying: false,
+      timerId: null,
+      stepDelay: 1000,
+    };
+
+    // =========================================================================
+    // 3. TRACE GENERATOR (DRY-RUN ENGINE)
+    // =========================================================================
+    function generateSteps(intervals, initialNewInterval) {
+      const steps = [];
+      let res = [];
+      let newInterval = [...initialNewInterval];
+
+      // Step 0: Initialize res = []
+      steps.push({
+        line: 3,
+        i: null,
+        currentInterval: null,
+        newInterval: [...newInterval],
+        res: [],
+        remainingTail: [],
+        newIntervalConsumed: false,
+        branch: 'INIT',
+        conditionText: 'Initialize res = []',
+        explanation: `Initialize an empty result list res = []. We will iterate through intervals and place or merge newInterval = [${newInterval[0]}, ${newInterval[1]}].`,
+      });
+
+      for (let i = 0; i < intervals.length; i++) {
+        const curr = [...intervals[i]];
+
+        // Step: Enter loop iteration
+        steps.push({
+          line: 5,
+          i,
+          currentInterval: curr,
+          newInterval: [...newInterval],
+          res: res.map((x) => [...x]),
+          remainingTail: [],
+          newIntervalConsumed: false,
+          branch: 'LOOP',
+          conditionText: `Inspecting i = ${i} → intervals[${i}] = [${curr[0]}, ${curr[1]}]`,
+          explanation: `Iteration i = ${i}: Compare newInterval [${newInterval[0]}, ${newInterval[1]}] against intervals[${i}] = [${curr[0]}, ${curr[1]}].`,
+        });
+
+        // Case 1: Strictly before current interval -> early return
+        if (newInterval[1] < curr[0]) {
+          steps.push({
+            line: 6,
+            i,
+            currentInterval: curr,
+            newInterval: [...newInterval],
+            res: res.map((x) => [...x]),
+            remainingTail: [],
+            newIntervalConsumed: false,
+            branch: 'IF (BEFORE)',
+            conditionText: `${newInterval[1]} < ${curr[0]} is True`,
+            explanation: `newInterval ends (${newInterval[1]}) strictly before intervals[${i}] starts (${curr[0]}). No future intervals can overlap!`,
+          });
+
+          res.push([...newInterval]);
+          steps.push({
+            line: 7,
+            i,
+            currentInterval: curr,
+            newInterval: [...newInterval],
+            res: res.map((x) => [...x]),
+            remainingTail: [],
+            newIntervalConsumed: true,
+            branch: 'APPEND',
+            conditionText: `res.append([${newInterval[0]}, ${newInterval[1]}])`,
+            explanation: `Append [${newInterval[0]}, ${newInterval[1]}] to res.`,
+          });
+
+          const tail = intervals.slice(i).map((x) => [...x]);
+          const finalRes = [...res.map((x) => [...x]), ...tail];
+          steps.push({
+            line: 8,
+            i,
+            currentInterval: curr,
+            newInterval: [...newInterval],
+            res: finalRes,
+            remainingTail: tail,
+            newIntervalConsumed: true,
+            branch: 'RETURN',
+            conditionText: `return res + intervals[${i}:]`,
+            explanation: `Early return! Concatenate remaining slice intervals[${i}:] = ${JSON.stringify(tail)} onto res. Final output: ${JSON.stringify(finalRes)}.`,
+          });
+
+          return steps;
+        }
+        // Case 2: Strictly after current interval -> append intervals[i]
+        else if (newInterval[0] > curr[1]) {
+          steps.push({
+            line: 9,
+            i,
+            currentInterval: curr,
+            newInterval: [...newInterval],
+            res: res.map((x) => [...x]),
+            remainingTail: [],
+            newIntervalConsumed: false,
+            branch: 'ELIF (AFTER)',
+            conditionText: `${newInterval[0]} > ${curr[1]} is True`,
+            explanation: `newInterval starts (${newInterval[0]}) strictly after intervals[${i}] ends (${curr[1]}). intervals[${i}] comes completely before newInterval.`,
+          });
+
+          res.push([...curr]);
+          steps.push({
+            line: 10,
+            i,
+            currentInterval: curr,
+            newInterval: [...newInterval],
+            res: res.map((x) => [...x]),
+            remainingTail: [],
+            newIntervalConsumed: false,
+            branch: 'APPEND',
+            conditionText: `res.append([${curr[0]}, ${curr[1]}])`,
+            explanation: `Append intervals[${i}] = [${curr[0]}, ${curr[1]}] directly to res without modifying newInterval.`,
+          });
+        }
+        // Case 3: Overlapping -> merge into newInterval
+        else {
+          steps.push({
+            line: 11,
+            i,
+            currentInterval: curr,
+            newInterval: [...newInterval],
+            res: res.map((x) => [...x]),
+            remainingTail: [],
+            newIntervalConsumed: false,
+            branch: 'ELSE (OVERLAP)',
+            conditionText: `Overlap detected between [${newInterval[0]}, ${newInterval[1]}] and [${curr[0]}, ${curr[1]}]`,
+            explanation: `Neither strictly before nor strictly after — [${newInterval[0]}, ${newInterval[1]}] overlaps with intervals[${i}] = [${curr[0]}, ${curr[1]}].`,
+          });
+
+          const mergedStart = Math.min(newInterval[0], curr[0]);
+          const mergedEnd = Math.max(newInterval[1], curr[1]);
+          newInterval = [mergedStart, mergedEnd];
+
+          steps.push({
+            line: 12,
+            i,
+            currentInterval: curr,
+            newInterval: [...newInterval],
+            res: res.map((x) => [...x]),
+            remainingTail: [],
+            newIntervalConsumed: false,
+            branch: 'MERGE',
+            conditionText: `[min(${mergedStart}), max(${mergedEnd})] → [${newInterval[0]}, ${newInterval[1]}]`,
+            explanation: `Merge intervals by updating newInterval = [min(start), max(end)] = [${newInterval[0]}, ${newInterval[1]}]. Keep checking for further overlaps.`,
+          });
+        }
+      }
+
+      // Loop finished without early return -> append remaining newInterval
+      res.push([...newInterval]);
+      steps.push({
+        line: 14,
+        i: intervals.length,
+        currentInterval: null,
+        newInterval: [...newInterval],
+        res: res.map((x) => [...x]),
+        remainingTail: [],
+        newIntervalConsumed: true,
+        branch: 'POST-LOOP',
+        conditionText: `Loop ended → res.append([${newInterval[0]}, ${newInterval[1]}])`,
+        explanation: `Finished iterating through all intervals without early returning. Append final newInterval = [${newInterval[0]}, ${newInterval[1]}] to res.`,
+      });
+
+      steps.push({
+        line: 15,
+        i: intervals.length,
+        currentInterval: null,
+        newInterval: [...newInterval],
+        res: res.map((x) => [...x]),
+        remainingTail: [],
+        newIntervalConsumed: true,
+        branch: 'RETURN',
+        conditionText: `return res`,
+        explanation: `Return final merged interval list: ${JSON.stringify(res)}.`,
+      });
+
+      return steps;
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderPresets() {
+      const container = document.getElementById('presetButtons');
+      container.innerHTML = '';
+      PRESETS.forEach((preset, idx) => {
+        const btn = document.createElement('button');
+        btn.className =
+          'px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer';
+        btn.textContent = preset.name;
+        btn.addEventListener('click', () => {
+          document.getElementById('intervalsInput').value = JSON.stringify(preset.intervals);
+          document.getElementById('newIntervalInput').value = JSON.stringify(preset.newInterval);
+          loadScenario(preset.intervals, preset.newInterval);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderCodeBlock(activeLine) {
+      const container = document.getElementById('codeContainer');
+      container.innerHTML = '';
+
+      PYTHON_LINES.forEach((lineObj) => {
+        const row = document.createElement('div');
+        const isCurrent = lineObj.num === activeLine;
+        row.className = `code-line flex items-start px-2.5 py-0.5 rounded-lg border-l-2 ${
+          isCurrent
+            ? 'bg-sky-500/15 border-sky-400 text-white font-semibold'
+            : 'border-transparent text-slate-300'
+        }`;
+
+        const lineNum = document.createElement('span');
+        lineNum.className = `w-7 select-none text-right pr-3 ${
+          isCurrent ? 'text-sky-400 font-bold' : 'text-slate-600'
+        }`;
+        lineNum.textContent = lineObj.num;
+
+        const codeText = document.createElement('pre');
+        codeText.className = 'whitespace-pre font-mono';
+        const indentStr = '    '.repeat(lineObj.indent);
+        codeText.innerHTML = highlightSyntax(indentStr + lineObj.text);
+
+        row.appendChild(lineNum);
+        row.appendChild(codeText);
+        container.appendChild(row);
+      });
+    }
+
+    // Lightweight Python syntax highlighter
+    function highlightSyntax(raw) {
+      if (!raw) return ' ';
+      let escaped = raw
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Keywords
+      escaped = escaped.replace(
+        /\b(class|def|for|in|if|elif|else|return)\b/g,
+        '<span class="text-purple-400 font-medium">$1</span>'
+      );
+      // Built-ins / Types
+      escaped = escaped.replace(
+        /\b(range|len|min|max|List|int)\b/g,
+        '<span class="text-sky-400">$1</span>'
+      );
+      // Methods
+      escaped = escaped.replace(
+        /\.(append)\b/g,
+        '.<span class="text-emerald-400">$1</span>'
+      );
+      return escaped;
+    }
+
+    function computeScaleBounds(intervals, newInterval) {
+      let minVal = newInterval[0];
+      let maxVal = newInterval[1];
+      intervals.forEach(([s, e]) => {
+        if (s < minVal) minVal = s;
+        if (e > maxVal) maxVal = e;
+      });
+      // Add subtle padding around domain
+      const domainMin = Math.min(0, minVal - 1);
+      const domainMax = maxVal + 1;
+      return { domainMin, domainMax };
+    }
+
+    function getPercentPosition(val, domainMin, domainMax) {
+      const span = Math.max(1, domainMax - domainMin);
+      return ((val - domainMin) / span) * 100;
+    }
+
+    function renderTimeline(step) {
+      const { domainMin, domainMax } = computeScaleBounds(state.intervals, state.newInterval);
+
+      const intervalsTrack = document.getElementById('intervalsTrack');
+      const newIntervalTrack = document.getElementById('newIntervalTrack');
+      const resTrack = document.getElementById('resTrack');
+      const numberAxis = document.getElementById('numberAxis');
+
+      intervalsTrack.innerHTML = '';
+      newIntervalTrack.innerHTML = '';
+      resTrack.innerHTML = '';
+      numberAxis.innerHTML = '';
+
+      // 1. Render Axis Ticks & Vertical Grid Guides
+      const tickStep = domainMax - domainMin > 24 ? 2 : 1;
+      for (let v = domainMin; v <= domainMax; v += tickStep) {
+        const leftPct = getPercentPosition(v, domainMin, domainMax);
+        const tick = document.createElement('div');
+        tick.style.left = `${leftPct}%`;
+        tick.className = 'absolute top-0 -translate-x-1/2 flex flex-col items-center';
+        tick.innerHTML = `
+          <div class="w-px h-2 bg-slate-600"></div>
+          <span class="text-[11px] font-mono text-slate-400 mt-0.5">${v}</span>
+        `;
+        numberAxis.appendChild(tick);
+      }
+
+      // 2. Render Track 1: Original intervals[]
+      state.intervals.forEach(([s, e], idx) => {
+        const leftPct = getPercentPosition(s, domainMin, domainMax);
+        const widthPct = Math.max(2, getPercentPosition(e, domainMin, domainMax) - leftPct);
+        const isActive = step.i === idx;
+        const isProcessed = step.i !== null && idx < step.i;
+
+        const bar = document.createElement('div');
+        bar.style.left = `${leftPct}%`;
+        bar.style.width = `${widthPct}%`;
+        bar.className = `interval-bar absolute top-2 bottom-2 rounded-md flex items-center justify-center text-xs font-mono font-semibold border px-1 truncate ${
+          isActive
+            ? 'bg-sky-500/30 border-sky-400 text-sky-100 ring-2 ring-sky-400/40 z-10'
+            : isProcessed
+            ? 'bg-slate-800/50 border-slate-700/60 text-slate-500'
+            : 'bg-slate-800 border-slate-600 text-slate-200'
+        }`;
+        bar.textContent = `[${s},${e}]`;
+        bar.title = `intervals[${idx}] = [${s}, ${e}]`;
+        intervalsTrack.appendChild(bar);
+      });
+
+      // 3. Render Track 2: Active newInterval
+      const [ns, ne] = step.newInterval;
+      const nLeft = getPercentPosition(ns, domainMin, domainMax);
+      const nWidth = Math.max(2, getPercentPosition(ne, domainMin, domainMax) - nLeft);
+      const nBar = document.createElement('div');
+      nBar.style.left = `${nLeft}%`;
+      nBar.style.width = `${nWidth}%`;
+      nBar.className = `interval-bar absolute top-2 bottom-2 rounded-md flex items-center justify-center text-xs font-mono font-bold border px-1 truncate ${
+        step.newIntervalConsumed
+          ? 'bg-amber-500/10 border-amber-500/30 text-amber-400/60 border-dashed'
+          : step.branch === 'MERGE'
+          ? 'bg-amber-500/35 border-amber-300 text-amber-100 ring-2 ring-amber-400/50'
+          : 'bg-amber-500/25 border-amber-400 text-amber-200'
+      }`;
+      nBar.textContent = `[${ns},${ne}]`;
+      newIntervalTrack.appendChild(nBar);
+
+      document.getElementById('newIntervalBadge').textContent = `[${ns}, ${ne}]`;
+
+      // 4. Render Track 3: Result res[]
+      step.res.forEach(([rs, re], idx) => {
+        const rLeft = getPercentPosition(rs, domainMin, domainMax);
+        const rWidth = Math.max(2, getPercentPosition(re, domainMin, domainMax) - rLeft);
+        const rBar = document.createElement('div');
+        rBar.style.left = `${rLeft}%`;
+        rBar.style.width = `${rWidth}%`;
+        rBar.className =
+          'interval-bar absolute top-2 bottom-2 rounded-md flex items-center justify-center text-xs font-mono font-semibold bg-emerald-500/25 border border-emerald-400 text-emerald-100 px-1 truncate shadow-sm';
+        rBar.textContent = `[${rs},${re}]`;
+        rBar.title = `res[${idx}] = [${rs}, ${re}]`;
+        resTrack.appendChild(rBar);
+      });
+
+      document.getElementById('resBadge').textContent = JSON.stringify(step.res);
+    }
+
+    function renderStep() {
+      const step = state.steps[state.currentStepIndex];
+      if (!step) return;
+
+      // Update Step Counter & Controls
+      document.getElementById('statusBadge').textContent = `Step ${state.currentStepIndex + 1} / ${state.steps.length}`;
+      document.getElementById('prevBtn').disabled = state.currentStepIndex === 0;
+      document.getElementById('nextBtn').disabled = state.currentStepIndex === state.steps.length - 1;
+
+      // Render Code Line Highlight
+      renderCodeBlock(step.line);
+
+      // Render Timeline Tracks
+      renderTimeline(step);
+
+      // Render Branch Badge & Explanation
+      const branchPill = document.getElementById('branchPill');
+      branchPill.textContent = step.branch;
+
+      const branchColorMap = {
+        INIT: 'bg-slate-800 text-slate-300 border-slate-700',
+        LOOP: 'bg-sky-950 text-sky-300 border-sky-700',
+        'IF (BEFORE)': 'bg-emerald-950 text-emerald-300 border-emerald-700',
+        'ELIF (AFTER)': 'bg-sky-950 text-sky-300 border-sky-700',
+        'ELSE (OVERLAP)': 'bg-amber-950 text-amber-300 border-amber-700',
+        MERGE: 'bg-amber-900/60 text-amber-200 border-amber-500',
+        APPEND: 'bg-emerald-950 text-emerald-300 border-emerald-700',
+        'POST-LOOP': 'bg-purple-950 text-purple-300 border-purple-700',
+        RETURN: 'bg-emerald-600/30 text-emerald-200 border-emerald-400',
+      };
+      branchPill.className = `px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border ${
+        branchColorMap[step.branch] || 'bg-slate-800 text-slate-300 border-slate-700'
+      }`;
+
+      document.getElementById('stepExplanation').textContent = step.explanation;
+
+      // Render Variable Watch
+      document.getElementById('watchI').textContent =
+        step.i === null ? 'None' : step.i >= state.intervals.length ? `${step.i} (loop complete)` : step.i;
+      document.getElementById('watchCurrentInterval').textContent = step.currentInterval
+        ? JSON.stringify(step.currentInterval)
+        : '—';
+      document.getElementById('watchNewInterval').textContent = JSON.stringify(step.newInterval);
+      document.getElementById('watchCondition').textContent = step.conditionText;
+      document.getElementById('watchRes').textContent = JSON.stringify(step.res);
+    }
+
+    // =========================================================================
+    // 5. PLAYBACK & SCENARIO CONTROLLERS
+    // =========================================================================
+    function stopPlayback() {
+      state.isPlaying = false;
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      document.getElementById('playIcon').textContent = '▶';
+      document.getElementById('playText').textContent = 'Play';
+    }
+
+    function startPlayback() {
+      if (state.currentStepIndex >= state.steps.length - 1) {
+        state.currentStepIndex = 0;
+      }
+      state.isPlaying = true;
+      document.getElementById('playIcon').textContent = '⏸';
+      document.getElementById('playText').textContent = 'Pause';
+
+      state.timerId = setInterval(() => {
+        if (state.currentStepIndex < state.steps.length - 1) {
+          state.currentStepIndex++;
+          renderStep();
+        } else {
+          stopPlayback();
+        }
+      }, state.stepDelay);
+    }
+
+    function loadScenario(intervals, newInterval) {
+      stopPlayback();
+      hideError();
+      state.intervals = intervals;
+      state.newInterval = newInterval;
+      state.steps = generateSteps(intervals, newInterval);
+      state.currentStepIndex = 0;
+      renderStep();
+    }
+
+    function showError(msg) {
+      document.getElementById('errorText').textContent = msg;
+      document.getElementById('errorBox').classList.remove('hidden');
+    }
+
+    function hideError() {
+      document.getElementById('errorBox').classList.add('hidden');
+    }
+
+    function parseAndLoadCustomInput() {
+      try {
+        const rawIntervals = JSON.parse(document.getElementById('intervalsInput').value.trim());
+        const rawNewInterval = JSON.parse(document.getElementById('newIntervalInput').value.trim());
+
+        if (!Array.isArray(rawIntervals)) {
+          throw new Error('intervals must be a JSON array of [start, end] pairs.');
+        }
+        for (let idx = 0; idx < rawIntervals.length; idx++) {
+          const item = rawIntervals[idx];
+          if (!Array.isArray(item) || item.length !== 2 || typeof item[0] !== 'number' || typeof item[1] !== 'number') {
+            throw new Error(`intervals[${idx}] must be a pair of numbers [start, end].`);
+          }
+          if (item[0] > item[1]) {
+            throw new Error(`intervals[${idx}] has start > end (${item[0]} > ${item[1]}).`);
+          }
+          if (idx > 0 && rawIntervals[idx - 1][1] >= item[0]) {
+            throw new Error('intervals must be sorted and non-overlapping (intervals[i-1][1] < intervals[i][0]).');
+          }
+        }
+
+        if (
+          !Array.isArray(rawNewInterval) ||
+          rawNewInterval.length !== 2 ||
+          typeof rawNewInterval[0] !== 'number' ||
+          typeof rawNewInterval[1] !== 'number'
+        ) {
+          throw new Error('newInterval must be a pair of numbers [start, end].');
+        }
+        if (rawNewInterval[0] > rawNewInterval[1]) {
+          throw new Error(`newInterval has start > end (${rawNewInterval[0]} > ${rawNewInterval[1]}).`);
+        }
+
+        loadScenario(rawIntervals, rawNewInterval);
+      } catch (err) {
+        showError(err.message || 'Invalid JSON input.');
+      }
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.getElementById('loadCustomBtn').addEventListener('click', parseAndLoadCustomInput);
+    document.getElementById('dismissErrorBtn').addEventListener('click', hideError);
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      stopPlayback();
+      state.currentStepIndex = 0;
+      renderStep();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      stopPlayback();
+      if (state.currentStepIndex > 0) {
+        state.currentStepIndex--;
+        renderStep();
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      stopPlayback();
+      if (state.currentStepIndex < state.steps.length - 1) {
+        state.currentStepIndex++;
+        renderStep();
+      }
+    });
+
+    document.getElementById('playPauseBtn').addEventListener('click', () => {
+      if (state.isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    document.getElementById('speedRange').addEventListener('input', (e) => {
+      const ms = Number(e.target.value);
+      // Invert slider intuition: right = faster, left = slower
+      const actualDelay = 2250 - ms;
+      state.stepDelay = actualDelay;
+      const multiplier = (1000 / actualDelay).toFixed(1);
+      document.getElementById('speedLabel').textContent = `${multiplier}x`;
+
+      if (state.isPlaying) {
+        stopPlayback();
+        startPlayback();
+      }
+    });
+
+    document.getElementById('copyCodeBtn').addEventListener('click', () => {
+      const fullCode = PYTHON_LINES.map((l) => '    '.repeat(l.indent) + l.text).join('\n');
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = fullCode;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempTextArea);
+
+      const btn = document.getElementById('copyCodeBtn');
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1500);
+    });
+
+    // Keyboard shortcuts (Left/Right arrows & Space)
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        stopPlayback();
+        if (state.currentStepIndex < state.steps.length - 1) {
+          state.currentStepIndex++;
+          renderStep();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        stopPlayback();
+        if (state.currentStepIndex > 0) {
+          state.currentStepIndex--;
+          renderStep();
+        }
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        state.isPlaying ? stopPlayback() : startPlayback();
+      }
+    });
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPresets();
+      loadScenario(PRESETS[0].intervals, PRESETS[0].newInterval);
+    });
+  </script>
+</body>
+</html>
