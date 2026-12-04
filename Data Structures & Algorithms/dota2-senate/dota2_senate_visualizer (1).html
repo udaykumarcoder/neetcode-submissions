@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode 649: Dota2 Senate — Interactive Visualizer</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --panel-alt: #182236;
+      --border: #25324d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --radiant: #10b981;
+      --radiant-bg: rgba(16, 185, 129, 0.14);
+      --radiant-border: rgba(16, 185, 129, 0.5);
+      --dire: #f43f5e;
+      --dire-bg: rgba(244, 63, 94, 0.14);
+      --dire-border: rgba(244, 63, 94, 0.5);
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --code-hl: rgba(56, 189, 248, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      padding: 18px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input[type="text"], button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    select:hover, input[type="text"]:focus, button:hover {
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #0369a1;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 470px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--panel-alt);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ef4444; }
+    .dot.y { background: #eab308; }
+    .dot.g { background: #22c55e; }
+
+    /* Playback Bar */
+    .controls {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .speed-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .scrubber-row input[type="range"] {
+      flex: 1;
+    }
+
+    /* Code Viewer */
+    .code-container {
+      padding: 10px 0;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 14px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+
+    .code-line.active {
+      background: var(--code-hl);
+      border-left-color: var(--accent);
+    }
+
+    .line-num {
+      width: 28px;
+      color: #64748b;
+      user-select: none;
+      text-align: right;
+      margin-right: 14px;
+      flex-shrink: 0;
+    }
+
+    .code-line.active .line-num {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Syntax colors */
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-fn { color: #38bdf8; }
+    .tok-str { color: #4ade80; }
+    .tok-num { color: #fb923c; }
+    .tok-type { color: #facc15; }
+
+    /* Local Variables */
+    .vars-grid {
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .var-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .var-name {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    .var-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: monospace;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    /* Explanation Banner */
+    .status-banner {
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .status-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .status-banner.win-r .status-icon {
+      background: var(--radiant-bg);
+      color: var(--radiant);
+    }
+
+    .status-banner.win-d .status-icon {
+      background: var(--dire-bg);
+      color: var(--dire);
+    }
+
+    .status-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .status-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Senate Lineup */
+    .senate-strip {
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .senator-card {
+      width: 62px;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--panel-alt);
+      text-align: center;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .senator-card.party-R {
+      border-color: var(--radiant-border);
+      background: var(--radiant-bg);
+    }
+
+    .senator-card.party-D {
+      border-color: var(--dire-border);
+      background: var(--dire-bg);
+    }
+
+    .senator-card.active-scan {
+      transform: translateY(-4px);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .senator-card.dueling {
+      transform: scale(1.07);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .senator-card.banned {
+      opacity: 0.35;
+      filter: grayscale(0.8);
+      text-decoration: line-through;
+    }
+
+    .senator-letter {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .party-R .senator-letter { color: var(--radiant); }
+    .party-D .senator-letter { color: var(--dire); }
+
+    .senator-idx {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    .senator-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      margin-top: 4px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .tag-ban { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .tag-win { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+
+    /* Queues Visualization */
+    .queues-section {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .queue-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .queue-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 54px;
+      overflow-x: auto;
+      padding: 4px 2px;
+    }
+
+    .q-node {
+      min-width: 56px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: center;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      position: relative;
+      border: 1.5px solid;
+      flex-shrink: 0;
+    }
+
+    .q-node.r-node {
+      background: var(--radiant-bg);
+      border-color: var(--radiant);
+      color: #6ee7b7;
+    }
+
+    .q-node.d-node {
+      background: var(--dire-bg);
+      border-color: var(--dire);
+      color: #fda4af;
+    }
+
+    .q-node.new-node {
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+      border-color: var(--warn);
+    }
+
+    .q-sub {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .empty-q {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-style: italic;
+    }
+
+    /* Duel Arena */
+    .duel-arena {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .duel-slot {
+      background: var(--panel-alt);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .duel-slot.active-r {
+      border-style: solid;
+      border-color: var(--radiant);
+      background: var(--radiant-bg);
+    }
+
+    .duel-slot.active-d {
+      border-style: solid;
+      border-color: var(--dire);
+      background: var(--dire-bg);
+    }
+
+    .duel-vs {
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .formula-pill {
+      margin-top: 8px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: var(--warn);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>LeetCode 649: Dota2 Senate <span class="badge">Two-Queue Greedy O(n)</span></h1>
+        <p>Visualizing circular turn indices &amp; <code>+ len(senate)</code> re-queuing from your Python solution</p>
+      </div>
+      <div class="preset-bar">
+        <select id="presetSelect">
+          <option value="RD">1. Basic Duel: "RD"</option>
+          <option value="RDD" selected>2. Comeback Ban: "RDD"</option>
+          <option value="DDRRR">3. Wrap-Around: "DDRRR"</option>
+          <option value="DRRDRDRDRDDRDRDR">4. Long Senate: "DRRDRDRDRDDRDRDR"</option>
+        </select>
+        <input type="text" id="customInput" placeholder="e.g. RDRD" maxlength="24" style="width: 150px;" />
+        <button id="loadCustomBtn">Load</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Controls, Code, Local Variables -->
+      <div class="left-col">
+        <div class="card">
+          <div class="controls">
+            <div class="control-row">
+              <div class="btn-group">
+                <button id="resetBtn" title="Reset">&#8634;</button>
+                <button id="prevBtn" title="Step Back">&#9664;</button>
+                <button id="playBtn" class="primary">&#9654; Play</button>
+                <button id="nextBtn" title="Step Forward">&#9654;</button>
+              </div>
+              <div class="speed-box">
+                <span>Speed</span>
+                <input type="range" id="speedRange" min="0.5" max="3" step="0.5" value="1" style="width: 80px;" />
+                <span id="speedLabel">1.0x</span>
+              </div>
+            </div>
+            <div class="scrubber-row">
+              <span id="stepCounter">Step 1 / 1</span>
+              <input type="range" id="stepSlider" min="0" max="0" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="dots">
+              <span class="dot r"></span>
+              <span class="dot y"></span>
+              <span class="dot g"></span>
+              <span style="margin-left: 6px; text-transform: none;">solution.py</span>
+            </div>
+            <span>Python 3</span>
+          </div>
+          <div class="code-container" id="codeContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Local Variables</span>
+            <span id="senateLenBadge">len(senate) = 3</span>
+          </div>
+          <div class="vars-grid" id="varsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Visual State -->
+      <div class="right-col">
+        <div class="card">
+          <div class="status-banner" id="statusBanner">
+            <div class="status-icon" id="statusIcon">i</div>
+            <div>
+              <div class="status-title" id="statusTitle">Initializing</div>
+              <div class="status-desc" id="statusDesc">Ready to trace.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Original Senate Lineup (0-Indexed)</span>
+            <span>Green = Radiant (R) &bull; Red = Dire (D)</span>
+          </div>
+          <div class="senate-strip" id="senateStrip"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Current Round Duel (Turn Index Comparison)</span>
+            <span>Smaller Index Acts First</span>
+          </div>
+          <div class="duel-arena" id="duelArena">
+            <div class="duel-slot" id="dSlot">
+              <span style="color: var(--muted); font-size: 0.85rem;">dTurn = None</span>
+            </div>
+            <div class="duel-vs" id="duelVs">VS</div>
+            <div class="duel-slot" id="rSlot">
+              <span style="color: var(--muted); font-size: 0.85rem;">rTurn = None</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Active Turn Queues (collections.deque)</span>
+            <span>Front (popleft) &rarr; Back (append)</span>
+          </div>
+          <div class="queues-section">
+            <div class="queue-box">
+              <div class="queue-header">
+                <span style="color: var(--radiant);">Radiant Queue (R)</span>
+                <span id="rCount" style="color: var(--muted);">len(R) = 0</span>
+              </div>
+              <div class="queue-track" id="rQueueTrack"></div>
+            </div>
+
+            <div class="queue-box">
+              <div class="queue-header">
+                <span style="color: var(--dire);">Dire Queue (D)</span>
+                <span id="dCount" style="color: var(--muted);">len(D) = 0</span>
+              </div>
+              <div class="queue-track" id="dQueueTrack"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PYTHON_LINES = [
+      'class Solution:',
+      '    def predictPartyVictory(self, senate: str) -> str:',
+      '        senate = list(senate)',
+      '        D, R = deque(), deque()',
+      '',
+      '        for i, c in enumerate(senate):',
+      '            if c == "R":',
+      '                R.append(i)',
+      '            else:',
+      '                D.append(i)',
+      '',
+      '        while D and R:',
+      '            dTurn = D.popleft()',
+      '            rTurn = R.popleft()',
+      '',
+      '            if rTurn < dTurn:',
+      '                R.append(dTurn + len(senate))',
+      '            else:',
+      '                D.append(rTurn + len(senate))',
+      '',
+      '        return "Radiant" if R else "Dire"'
+    ];
+
+    const KEYWORDS = new Set(['class', 'def', 'for', 'in', 'if', 'else', 'while', 'and', 'return']);
+    const BUILTINS = new Set(['list', 'deque', 'enumerate', 'len', 'str']);
+
+    function escapeHtml(ch) {
+      if (ch === '&') return '&amp;';
+      if (ch === '<') return '&lt;';
+      if (ch === '>') return '&gt;';
+      return ch;
+    }
+
+    function highlightLine(line) {
+      let out = '';
+      let i = 0;
+      while (i < line.length) {
+        const ch = line[i];
+        if (ch === '"' || ch === "'") {
+          const quote = ch;
+          let j = i + 1;
+          while (j < line.length && line[j] !== quote) j++;
+          if (j < line.length) j++;
+          const strText = line.slice(i, j).split('').map(escapeHtml).join('');
+          out += '<span class="tok-str">' + strText + '</span>';
+          i = j;
+        } else if (/[A-Za-z_]/.test(ch)) {
+          let j = i + 1;
+          while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
+          const word = line.slice(i, j);
+          if (KEYWORDS.has(word)) {
+            out += '<span class="tok-kw">' + word + '</span>';
+          } else if (BUILTINS.has(word)) {
+            out += '<span class="tok-fn">' + word + '</span>';
+          } else if (word === 'Solution') {
+            out += '<span class="tok-type">' + word + '</span>';
+          } else {
+            out += word;
+          }
+          i = j;
+        } else if (/[0-9]/.test(ch)) {
+          let j = i + 1;
+          while (j < line.length && /[0-9]/.test(line[j])) j++;
+          out += '<span class="tok-num">' + line.slice(i, j) + '</span>';
+          i = j;
+        } else {
+          out += escapeHtml(ch);
+          i++;
+        }
+      }
+      return out || ' ';
+    }
+
+    function renderCodePanel() {
+      const container = document.getElementById('codeContainer');
+      container.innerHTML = PYTHON_LINES.map(function(text, idx) {
+        return '<div class="code-line" id="code-line-' + (idx + 1) + '">' +
+               '<span class="line-num">' + (idx + 1) + '</span>' +
+               '<span>' + highlightLine(text) + '</span>' +
+               '</div>';
+      }).join('');
+    }
+
+    function buildTrace(senateStr) {
+      const n = senateStr.length;
+      const chars = senateStr.split('');
+      const steps = [];
+      let D = [];
+      let R = [];
+      const bannedSet = new Set();
+
+      function snap(line, title, desc, extra) {
+        extra = extra || {};
+        steps.push({
+          line: line,
+          title: title,
+          desc: desc,
+          n: n,
+          chars: chars.slice(),
+          D: D.slice(),
+          R: R.slice(),
+          bannedSet: new Set(bannedSet),
+          scanIdx: extra.scanIdx !== undefined ? extra.scanIdx : null,
+          i: extra.i !== undefined ? extra.i : null,
+          c: extra.c !== undefined ? extra.c : null,
+          dTurn: extra.dTurn !== undefined ? extra.dTurn : null,
+          rTurn: extra.rTurn !== undefined ? extra.rTurn : null,
+          winner: extra.winner !== undefined ? extra.winner : null,
+          formulaText: extra.formulaText !== undefined ? extra.formulaText : null,
+          newlyAddedR: extra.newlyAddedR !== undefined ? extra.newlyAddedR : null,
+          newlyAddedD: extra.newlyAddedD !== undefined ? extra.newlyAddedD : null,
+          finalResult: extra.finalResult !== undefined ? extra.finalResult : null
+        });
+      }
+
+      snap(3, 'Convert Input to List', 'Converted "' + senateStr + '" into a list of ' + n + ' senators.');
+      snap(4, 'Initialize Two Queues', 'Created empty deques D (Dire) and R (Radiant) to store each senator\'s turn index.');
+
+      for (let i = 0; i < n; i++) {
+        const c = chars[i];
+        snap(6, 'Populate Queues (Index ' + i + ')', 'Inspecting senator at index ' + i + ': \'' + c + '\'.', { scanIdx: i, i: i, c: c });
+        if (c === 'R') {
+          R.push(i);
+          snap(8, 'Append ' + i + ' to Radiant Queue', 'Senator at index ' + i + ' belongs to Radiant (\'R\'), so R.append(' + i + ').', {
+            scanIdx: i, i: i, c: c, newlyAddedR: i
+          });
+        } else {
+          D.push(i);
+          snap(10, 'Append ' + i + ' to Dire Queue', 'Senator at index ' + i + ' belongs to Dire (\'D\'), so D.append(' + i + ').', {
+            scanIdx: i, i: i, c: c, newlyAddedD: i
+          });
+        }
+      }
+
+      let round = 1;
+      while (D.length > 0 && R.length > 0) {
+        snap(12, 'Round ' + round + ': Check Both Queues Non-Empty', 'Both D (' + D.length + ' left) and R (' + R.length + ' left) still have active senators.');
+
+        const dTurn = D.shift();
+        snap(13, 'Pop Next Dire Turn', 'dTurn = D.popleft() -> ' + dTurn + ' (original senator #' + (dTurn % n) + ').', { dTurn: dTurn });
+
+        const rTurn = R.shift();
+        snap(14, 'Pop Next Radiant Turn', 'rTurn = R.popleft() -> ' + rTurn + ' (original senator #' + (rTurn % n) + ').', { dTurn: dTurn, rTurn: rTurn });
+
+        if (rTurn < dTurn) {
+          const nextTurn = dTurn + n;
+          bannedSet.add(dTurn % n);
+          snap(16, 'Compare Turns: rTurn (' + rTurn + ') < dTurn (' + dTurn + ')', 'Radiant senator #' + (rTurn % n) + ' acts earlier (' + rTurn + ' < ' + dTurn + ') and bans Dire senator #' + (dTurn % n) + '!', {
+            dTurn: dTurn, rTurn: rTurn, winner: 'R'
+          });
+          R.push(nextTurn);
+          snap(17, 'Re-queue Radiant Winner', 'R.append(dTurn + len(senate)) -> ' + dTurn + ' + ' + n + ' = ' + nextTurn + '. Radiant advances to the next cycle.', {
+            dTurn: dTurn,
+            rTurn: rTurn,
+            winner: 'R',
+            formulaText: 'dTurn + len(senate) = ' + dTurn + ' + ' + n + ' = ' + nextTurn,
+            newlyAddedR: nextTurn
+          });
+        } else {
+          const nextTurn = rTurn + n;
+          bannedSet.add(rTurn % n);
+          snap(18, 'Compare Turns: dTurn (' + dTurn + ') < rTurn (' + rTurn + ')', 'Dire senator #' + (dTurn % n) + ' acts earlier (' + dTurn + ' < ' + rTurn + ') and bans Radiant senator #' + (rTurn % n) + '!', {
+            dTurn: dTurn, rTurn: rTurn, winner: 'D'
+          });
+          D.push(nextTurn);
+          snap(19, 'Re-queue Dire Winner', 'D.append(rTurn + len(senate)) -> ' + rTurn + ' + ' + n + ' = ' + nextTurn + '. Dire advances to the next cycle.', {
+            dTurn: dTurn,
+            rTurn: rTurn,
+            winner: 'D',
+            formulaText: 'rTurn + len(senate) = ' + rTurn + ' + ' + n + ' = ' + nextTurn,
+            newlyAddedD: nextTurn
+          });
+        }
+        round++;
+      }
+
+      const finalResult = R.length > 0 ? 'Radiant' : 'Dire';
+      snap(
+        21,
+        finalResult + ' Wins!',
+        'Queue ' + (R.length > 0 ? 'D' : 'R') + ' is now empty. Remaining ' + finalResult + ' senators ban all opposition and declare victory!',
+        { finalResult: finalResult }
+      );
+
+      return steps;
+    }
+
+    let steps = [];
+    let currentStep = 0;
+    let timer = null;
+
+    function renderStep(idx) {
+      currentStep = Math.max(0, Math.min(idx, steps.length - 1));
+      const s = steps[currentStep];
+
+      document.getElementById('stepCounter').textContent = 'Step ' + (currentStep + 1) + ' / ' + steps.length;
+      const slider = document.getElementById('stepSlider');
+      slider.max = steps.length - 1;
+      slider.value = currentStep;
+
+      document.getElementById('prevBtn').disabled = currentStep === 0;
+      document.getElementById('nextBtn').disabled = currentStep === steps.length - 1;
+
+      document.querySelectorAll('.code-line').forEach(function(el) { el.classList.remove('active'); });
+      const activeLine = document.getElementById('code-line-' + s.line);
+      if (activeLine) {
+        activeLine.classList.add('active');
+        activeLine.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      const banner = document.getElementById('statusBanner');
+      banner.className = 'status-banner';
+      if (s.finalResult === 'Radiant') banner.classList.add('win-r');
+      if (s.finalResult === 'Dire') banner.classList.add('win-d');
+      document.getElementById('statusIcon').textContent = s.finalResult ? '★' : 'i';
+      document.getElementById('statusTitle').textContent = s.title;
+      document.getElementById('statusDesc').textContent = s.desc;
+
+      document.getElementById('senateLenBadge').textContent = 'len(senate) = ' + s.n;
+      const vars = [
+        { name: 'len(senate)', val: s.n },
+        { name: 'i', val: s.i !== null ? s.i : '—' },
+        { name: 'c', val: s.c !== null ? '"' + s.c + '"' : '—' },
+        { name: 'dTurn', val: s.dTurn !== null ? s.dTurn : '—' },
+        { name: 'rTurn', val: s.rTurn !== null ? s.rTurn : '—' },
+        { name: 'len(R) / len(D)', val: s.R.length + ' / ' + s.D.length }
+      ];
+      document.getElementById('varsGrid').innerHTML = vars.map(function(v) {
+        return '<div class="var-box">' +
+               '<div class="var-name">' + v.name + '</div>' +
+               '<div class="var-val">' + v.val + '</div>' +
+               '</div>';
+      }).join('');
+
+      document.getElementById('senateStrip').innerHTML = s.chars.map(function(ch, i) {
+        const isBanned = s.bannedSet.has(i);
+        const isScan = s.scanIdx === i;
+        const isDuel = (s.dTurn !== null && s.dTurn % s.n === i) || (s.rTurn !== null && s.rTurn % s.n === i);
+        let tagHtml = '';
+        if (isBanned) {
+          tagHtml = '<div class="senator-tag tag-ban">Banned</div>';
+        } else if (s.winner && ((s.winner === 'R' && s.rTurn % s.n === i) || (s.winner === 'D' && s.dTurn % s.n === i))) {
+          tagHtml = '<div class="senator-tag tag-win">Acts 1st</div>';
+        }
+        return '<div class="senator-card party-' + ch + (isBanned ? ' banned' : '') + (isScan ? ' active-scan' : '') + (isDuel ? ' dueling' : '') + '">' +
+               '<div class="senator-letter">' + ch + '</div>' +
+               '<div class="senator-idx">idx ' + i + '</div>' +
+               tagHtml +
+               '</div>';
+      }).join('');
+
+      const dSlot = document.getElementById('dSlot');
+      const rSlot = document.getElementById('rSlot');
+      const duelVs = document.getElementById('duelVs');
+
+      if (s.dTurn !== null) {
+        dSlot.className = 'duel-slot active-d';
+        dSlot.innerHTML =
+          '<div style="font-size: 0.75rem; color: var(--muted);">Dire (D)</div>' +
+          '<div style="font-size: 1.2rem; font-weight: 800; color: var(--dire);">dTurn = ' + s.dTurn + '</div>' +
+          '<div style="font-size: 0.75rem; color: var(--muted);">Senator #' + (s.dTurn % s.n) + '</div>' +
+          (s.winner === 'D' && s.formulaText ? '<div class="formula-pill">' + s.formulaText + '</div>' : '');
+      } else {
+        dSlot.className = 'duel-slot';
+        dSlot.innerHTML = '<span style="color: var(--muted); font-size: 0.85rem;">dTurn = None</span>';
+      }
+
+      if (s.rTurn !== null) {
+        rSlot.className = 'duel-slot active-r';
+        rSlot.innerHTML =
+          '<div style="font-size: 0.75rem; color: var(--muted);">Radiant (R)</div>' +
+          '<div style="font-size: 1.2rem; font-weight: 800; color: var(--radiant);">rTurn = ' + s.rTurn + '</div>' +
+          '<div style="font-size: 0.75rem; color: var(--muted);">Senator #' + (s.rTurn % s.n) + '</div>' +
+          (s.winner === 'R' && s.formulaText ? '<div class="formula-pill">' + s.formulaText + '</div>' : '');
+      } else {
+        rSlot.className = 'duel-slot';
+        rSlot.innerHTML = '<span style="color: var(--muted); font-size: 0.85rem;">rTurn = None</span>';
+      }
+
+      if (s.dTurn !== null && s.rTurn !== null) {
+        duelVs.textContent = s.rTurn < s.dTurn ? 'dTurn > rTurn' : 'dTurn < rTurn';
+        duelVs.style.color = s.rTurn < s.dTurn ? 'var(--radiant)' : 'var(--dire)';
+      } else {
+        duelVs.textContent = 'VS';
+        duelVs.style.color = 'var(--muted)';
+      }
+
+      document.getElementById('rCount').textContent = 'len(R) = ' + s.R.length;
+      document.getElementById('dCount').textContent = 'len(D) = ' + s.D.length;
+
+      document.getElementById('rQueueTrack').innerHTML = s.R.length
+        ? s.R.map(function(val, idx) {
+            return '<div class="q-node r-node' + (val === s.newlyAddedR ? ' new-node' : '') + '">' +
+                   val +
+                   '<span class="q-sub">' + (idx === 0 ? 'front' : '#' + (val % s.n)) + '</span>' +
+                   '</div>';
+          }).join('')
+        : '<span class="empty-q">deque([]) — empty</span>';
+
+      document.getElementById('dQueueTrack').innerHTML = s.D.length
+        ? s.D.map(function(val, idx) {
+            return '<div class="q-node d-node' + (val === s.newlyAddedD ? ' new-node' : '') + '">' +
+                   val +
+                   '<span class="q-sub">' + (idx === 0 ? 'front' : '#' + (val % s.n)) + '</span>' +
+                   '</div>';
+          }).join('')
+        : '<span class="empty-q">deque([]) — empty</span>';
+    }
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      document.getElementById('playBtn').innerHTML = '&#9654; Play';
+    }
+
+    function togglePlay() {
+      if (timer) {
+        stopPlay();
+        return;
+      }
+      if (currentStep >= steps.length - 1) {
+        currentStep = 0;
+      }
+      document.getElementById('playBtn').innerHTML = '&#10074;&#10074; Pause';
+      const speed = parseFloat(document.getElementById('speedRange').value);
+      timer = setInterval(function() {
+        if (currentStep < steps.length - 1) {
+          renderStep(currentStep + 1);
+        } else {
+          stopPlay();
+        }
+      }, 950 / speed);
+    }
+
+    function loadSenate(str) {
+      stopPlay();
+      const cleaned = str.toUpperCase().replace(/[^RD]/g, '');
+      const valid = cleaned.length > 0 ? cleaned : 'RDD';
+      document.getElementById('customInput').value = valid;
+      steps = buildTrace(valid);
+      renderStep(0);
+    }
+
+    document.getElementById('playBtn').addEventListener('click', togglePlay);
+    document.getElementById('resetBtn').addEventListener('click', function() { stopPlay(); renderStep(0); });
+    document.getElementById('prevBtn').addEventListener('click', function() { stopPlay(); renderStep(currentStep - 1); });
+    document.getElementById('nextBtn').addEventListener('click', function() { stopPlay(); renderStep(currentStep + 1); });
+
+    document.getElementById('stepSlider').addEventListener('input', function(e) {
+      stopPlay();
+      renderStep(parseInt(e.target.value, 10));
+    });
+
+    document.getElementById('speedRange').addEventListener('input', function(e) {
+      document.getElementById('speedLabel').textContent = parseFloat(e.target.value).toFixed(1) + 'x';
+      if (timer) {
+        stopPlay();
+        togglePlay();
+      }
+    });
+
+    document.getElementById('presetSelect').addEventListener('change', function(e) {
+      loadSenate(e.target.value);
+    });
+
+    document.getElementById('loadCustomBtn').addEventListener('click', function() {
+      loadSenate(document.getElementById('customInput').value);
+    });
+
+    document.getElementById('customInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') loadSenate(e.target.value);
+    });
+
+    renderCodePanel();
+    loadSenate('RDD');
+  </script>
+</body>
+</html>
