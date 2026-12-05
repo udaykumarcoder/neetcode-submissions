@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreqStack — Step-by-step visualizer</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;color:#e8edf5;background:#0b1020}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:linear-gradient(135deg,#0b1020,#111a2d);min-height:100vh}
+.wrap{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(23px,4vw,34px);margin:0}.sub{color:#aab7ca;margin-top:6px}
+.pill{background:#17243a;border:1px solid #2c405e;padding:8px 12px;border-radius:999px;color:#b9d7ff;font-size:13px}
+.controls,.panel{background:#111a2b;border:1px solid #27364e;border-radius:16px;padding:16px}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button{border:0;border-radius:10px;padding:10px 15px;font-weight:650;cursor:pointer;background:#3478f6;color:white}
+button.secondary{background:#25344c;color:#e7efff}button:disabled{opacity:.35;cursor:not-allowed}
+.progress{margin-left:auto;color:#aab7ca;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:14px}.panel h2{font-size:17px;margin:0 0 13px;color:#dce8fa}
+.state{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.metric{background:#0b1322;border:1px solid #263750;border-radius:12px;padding:12px}.metric small{color:#9aabc2;display:block;margin-bottom:5px}.metric strong{font-size:23px;color:#77b5ff}
+.dict{font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.stacklist{display:flex;flex-direction:column;gap:10px}.stackrow{background:#0b1322;border:1px solid #263750;border-radius:12px;padding:11px}
+.stackhead{display:flex;justify-content:space-between;align-items:center;color:#b7c7dc;font-size:13px;margin-bottom:9px}
+.cells{display:flex;gap:7px;flex-wrap:wrap}.cell{min-width:42px;text-align:center;padding:9px 12px;border-radius:9px;background:#243a58;border:1px solid #3c5d87;font-weight:750;color:#fff}
+.cell.top{outline:2px solid #5ee0b3;background:#155447}.empty{color:#72839d;font-size:13px;font-style:italic}
+.code{background:#080e19;border:1px solid #24344b;border-radius:12px;padding:12px 0;overflow:auto}
+.line{display:flex;gap:13px;padding:5px 13px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+.line.active{background:#253b5d;border-left:3px solid #66a6ff;color:#fff}.ln{width:18px;text-align:right;color:#71839c;flex:none}.src{color:#d9e4f3}
+.explain{margin-top:12px;padding:13px;background:#17243a;border-radius:11px;color:#d8e6fa;line-height:1.55}
+.output{margin-top:12px;background:#0b1322;border:1px solid #263750;border-radius:11px;padding:12px}
+.output b{color:#9eb5d2}.output span{color:#5ee0b3;font-weight:700}
+.note{color:#91a2bb;font-size:12px;margin-top:12px;line-height:1.5}
+@media(max-width:780px){body{padding:14px}.grid{grid-template-columns:1fr}.progress{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><h1>FreqStack visualizer</h1><div class="sub">Watch each Python line change the frequency maps and stacks.</div></div><div class="pill">Input: push(5), push(7), push(5), push(7), push(4), push(5), pop(), pop()</div></div>
+ <div class="controls">
+  <button class="secondary" id="prev">← Previous</button><button id="next">Next step →</button><button class="secondary" id="reset">↺ Reset</button>
+  <div class="progress" id="progress"></div>
+ </div>
+ <div class="grid">
+  <section class="panel">
+   <h2>1. Data structure state</h2>
+   <div class="state">
+    <div class="metric"><small>maxcnt</small><strong id="maxcnt">0</strong></div>
+    <div class="metric"><small>Latest operation</small><strong id="op" style="font-size:16px">Ready</strong></div>
+   </div>
+   <div class="metric" style="margin-bottom:12px"><small>cnt — frequency of each value</small><div class="dict" id="cnt">{}</div></div>
+   <div class="metric"><small>stacks — grouped by frequency</small><div class="stacklist" id="stacks"><div class="empty">No values yet</div></div></div>
+   <div class="output"><b>Values returned by pop():</b> <span id="output">[]</span></div>
+  </section>
+  <section class="panel">
+   <h2>2. Exact Python code — current line highlighted</h2>
+   <div class="code" id="code"></div>
+   <div class="explain" id="explain">Press “Next step” to begin. Each step executes one meaningful line or condition.</div>
+   <div class="note">Green-bordered cell = top of that frequency stack. The rightmost value is popped first.</div>
+  </section>
+ </div>
+</div>
+<script>
+const source = [
+"def push(self, val: int) -> None:",
+"    valcnt = 1 + self.cnt.get(val, 0)",
+"    self.cnt[val] = valcnt",
+"    if valcnt > self.maxcnt:",
+"        self.maxcnt = valcnt",
+"        self.stacks[valcnt] = []",
+"    self.stacks[valcnt].append(val)",
+"",
+"def pop(self) -> int:",
+"    res = self.stacks[self.maxcnt].pop()",
+"    self.cnt[res] -= 1",
+"    if not self.stacks[self.maxcnt]:",
+"        self.maxcnt -= 1",
+"    return res"
+];
+const frames=[];
+let cnt={}, stacks={}, maxcnt=0, output=[];
+function snap(op,line,msg){frames.push({cnt:{...cnt},stacks:Object.fromEntries(Object.entries(stacks).map(([k,v])=>[k,[...v]])),maxcnt,output:[...output],op,line,msg});}
+snap("Ready",0,"Start with empty dictionaries, maxcnt = 0, and no returned values.");
+function push(v){
+ let old=cnt[v]||0, valcnt=old+1;
+ snap(`push(${v})`,2,`Line 2: Read cnt[${v}] = ${old} (or 0 if missing), then add 1. So valcnt = ${valcnt}.`);
+ cnt[v]=valcnt;
+ snap(`push(${v})`,3,`Line 3: Store the new frequency: cnt[${v}] = ${valcnt}.`);
+ let condition=valcnt>maxcnt;
+ snap(`push(${v})`,4,`Line 4: Is ${valcnt} > maxcnt (${maxcnt})? ${condition?"Yes":"No"}.`);
+ if(condition){
+  maxcnt=valcnt;
+  snap(`push(${v})`,5,`Line 5: A new highest frequency was reached, so maxcnt becomes ${maxcnt}.`);
+  stacks[valcnt]=[];
+  snap(`push(${v})`,6,`Line 6: Create an empty stack for frequency ${valcnt}.`);
+ }
+ if(!stacks[valcnt]) stacks[valcnt]=[];
+ stacks[valcnt].push(v);
+ snap(`push(${v})`,7,`Line 7: Append ${v} to stacks[${valcnt}]. This records that ${v} has now reached frequency ${valcnt}.`);
+}
+function pop(){
+ let bucket=stacks[maxcnt], res=bucket.pop();
+ snap("pop()",10,`Line 10: Pop from stacks[maxcnt] = stacks[${maxcnt}]. The most recently added value in this highest-frequency group is ${res}.`);
+ cnt[res]--;
+ snap("pop()",11,`Line 11: One occurrence was removed, so cnt[${res}] decreases to ${cnt[res]}.`);
+ let empty=stacks[maxcnt].length===0;
+ snap("pop()",12,`Line 12: Is stacks[${maxcnt}] empty? ${empty?"Yes":"No"}.`);
+ if(empty){maxcnt--;snap("pop()",13,`Line 13: The highest-frequency stack is empty, so reduce maxcnt to ${maxcnt}.`);}
+ output.push(res);
+ snap("pop()",14,`Line 14: Return ${res}. The returned value is added to the output list.`);
+}
+[5,7,5,7,4,5].forEach(push);pop();pop();
+let index=0;
+function render(){
+ const f=frames[index];
+ document.getElementById("maxcnt").textContent=f.maxcnt;
+ document.getElementById("op").textContent=f.op;
+ document.getElementById("cnt").textContent=JSON.stringify(f.cnt);
+ document.getElementById("output").textContent=JSON.stringify(f.output);
+ const root=document.getElementById("stacks");root.innerHTML="";
+ const keys=Object.keys(f.stacks).map(Number).sort((a,b)=>a-b);
+ if(!keys.length)root.innerHTML='<div class="empty">No values yet</div>';
+ keys.forEach(k=>{
+  const row=document.createElement("div");row.className="stackrow";
+  const head=document.createElement("div");head.className="stackhead";head.innerHTML=`<b>Frequency ${k}</b><span>${k===f.maxcnt?"← current max frequency":""}</span>`;
+  const cells=document.createElement("div");cells.className="cells";
+  const vals=f.stacks[k];
+  if(!vals.length){cells.innerHTML='<span class="empty">Empty stack</span>';}
+  vals.forEach((v,i)=>{const el=document.createElement("div");el.className="cell"+(i===vals.length-1?" top":"");el.textContent=v;cells.appendChild(el);});
+  row.append(head,cells);root.appendChild(row);
+ });
+ const code=document.getElementById("code");code.innerHTML="";
+ source.forEach((s,i)=>{const row=document.createElement("div");row.className="line"+(i+1===f.line?" active":"");row.innerHTML=`<span class="ln">${i+1}</span><span class="src"></span>`;row.querySelector(".src").textContent=s||" ";code.appendChild(row);});
+ document.getElementById("explain").textContent=f.msg;
+ document.getElementById("progress").textContent=`Step ${index+1} of ${frames.length}`;
+ document.getElementById("prev").disabled=index===0;
+ document.getElementById("next").disabled=index===frames.length-1;
+}
+document.getElementById("prev").onclick=()=>{if(index>0){index--;render();}};
+document.getElementById("next").onclick=()=>{if(index<frames.length-1){index++;render();}};
+document.getElementById("reset").onclick=()=>{index=0;render();};
+render();
+</script>
+</body>
+</html>
