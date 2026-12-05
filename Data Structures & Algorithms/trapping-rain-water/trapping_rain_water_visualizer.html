@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trapping Rain Water (Two Pointers) — Interactive Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars for dark mode */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Smooth water rise animation */
+    .water-fill {
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .bar-fill {
+      transition: height 0.3s ease, background-color 0.25s ease;
+    }
+    .pointer-badge {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .max-line {
+      transition: bottom 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s ease, left 0.35s ease;
+    }
+    .code-line {
+      transition: background-color 0.2s ease, border-left-color 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Main App Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Header & Presets Bar -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+            LeetCode 42
+          </span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            O(n) Time · O(1) Space
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-white mt-1.5 tracking-tight">
+          Trapping Rain Water — Two-Pointer Visualizer
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          Step through the exact Python execution to see how <code class="text-sky-300 font-mono">leftmax</code> and <code class="text-amber-300 font-mono">rightmax</code> bound trapped water.
+        </p>
+      </div>
+
+      <!-- Custom Array & Presets Form -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button onclick="loadPreset([0,1,0,2,1,0,1,3,2,1,2,1])" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition" title="[0,1,0,2,1,0,1,3,2,1,2,1]">
+            Classic (12)
+          </button>
+          <button onclick="loadPreset([4,2,0,3,2,5])" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition" title="[4,2,0,3,2,5]">
+            Valley (6)
+          </button>
+          <button onclick="loadPreset([3,0,2,0,4])" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition" title="[3,0,2,0,4]">
+            Basin (5)
+          </button>
+          <button onclick="loadPreset([5,4,1,2,1,4,5])" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition" title="[5,4,1,2,1,4,5]">
+            Deep Pool (7)
+          </button>
+        </div>
+
+        <form id="customArrayForm" class="flex items-center gap-2">
+          <input
+            id="arrayInput"
+            type="text"
+            value="0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1"
+            placeholder="e.g. 0,1,0,2,1,0,1,3,2,1,2,1"
+            aria-label="Custom height array"
+            class="w-full sm:w-52 bg-slate-950 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 placeholder-slate-500 outline-none transition"
+          />
+          <button
+            type="submit"
+            class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-xs font-semibold rounded-xl shadow-sm transition whitespace-nowrap cursor-pointer"
+          >
+            Load
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <!-- Error / Notification Toast -->
+    <div id="toastMessage" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-200 px-4 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between">
+      <span id="toastText">Invalid input</span>
+      <button onclick="hideToast()" class="text-rose-300 hover:text-white ml-4 font-bold">✕</button>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column (7 cols): Interactive Elevation Canvas + Playback Controls + Explanation -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Visualization Stage Card -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5 text-slate-300">
+                <span class="w-3 h-3 rounded-sm bg-slate-600 border border-slate-500 inline-block"></span>
+                Elevation Bar
+              </span>
+              <span class="flex items-center gap-1.5 text-sky-300">
+                <span class="w-3 h-3 rounded-sm bg-sky-500/75 border border-sky-400 inline-block"></span>
+                Trapped Water (<span id="legendWaterCount" class="font-mono font-bold">0</span>)
+              </span>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="flex items-center gap-1.5 text-cyan-400">
+                <span class="w-4 border-t-2 border-dashed border-cyan-400 inline-block"></span>
+                leftmax: <strong id="badgeLeftMax">0</strong>
+              </span>
+              <span class="flex items-center gap-1.5 text-amber-400">
+                <span class="w-4 border-t-2 border-dashed border-amber-400 inline-block"></span>
+                rightmax: <strong id="badgeRightMax">0</strong>
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive Bar Chart Container -->
+          <div class="relative bg-slate-950/90 border border-slate-800/90 rounded-xl pt-12 pb-12 px-4 sm:px-6 overflow-hidden select-none">
+            <!-- Horizontal Grid Lines + Chart Area -->
+            <div id="chartStage" class="relative h-64 sm:h-72 w-full flex items-end justify-center">
+              <!-- Grid background injected by JS -->
+              <div id="gridLinesLayer" class="absolute inset-0 pointer-events-none"></div>
+
+              <!-- Dynamic leftmax & rightmax horizontal dashed reference lines -->
+              <div
+                id="leftMaxLine"
+                class="max-line absolute left-0 border-t-2 border-dashed border-cyan-400/90 pointer-events-none z-20 flex items-center"
+                style="bottom: 0px; width: 0%;"
+              >
+                <span class=" -translate-y-full mb-0.5 px-1.5 py-0.5 rounded bg-cyan-950/90 border border-cyan-500/40 text-[10px] font-mono font-semibold text-cyan-300 whitespace-nowrap shadow">
+                  leftmax = <span id="leftMaxLineVal">0</span>
+                </span>
+              </div>
+
+              <div
+                id="rightMaxLine"
+                class="max-line absolute right-0 border-t-2 border-dashed border-amber-400/90 pointer-events-none z-20 flex items-center justify-end"
+                style="bottom: 0px; width: 0%;"
+              >
+                <span class="-translate-y-full mb-0.5 px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-500/40 text-[10px] font-mono font-semibold text-amber-300 whitespace-nowrap shadow">
+                  rightmax = <span id="rightMaxLineVal">0</span>
+                </span>
+              </div>
+
+              <!-- Bars + Trapped Water Columns injected by JS -->
+              <div id="barsContainer" class="relative z-10 w-full h-full flex items-end justify-around gap-1 sm:gap-1.5 pl-6"></div>
+            </div>
+          </div>
+
+          <!-- Playback & Speed Controls Bar -->
+          <div class="mt-5 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+              <button
+                id="btnReset"
+                onclick="resetSimulation()"
+                title="Reset to beginning"
+                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+
+              <button
+                id="btnPrev"
+                onclick="prevStep()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                Prev
+              </button>
+
+              <button
+                id="btnPlayPause"
+                onclick="togglePlay()"
+                class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-xs font-semibold shadow-lg shadow-sky-900/30 flex items-center gap-2 transition cursor-pointer min-w-[116px] justify-center"
+              >
+                <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+                <span id="playPauseText">Auto-Play</span>
+              </button>
+
+              <button
+                id="btnNext"
+                onclick="nextStep()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition cursor-pointer"
+              >
+                Next
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Step Counter & Speed Control -->
+            <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+              <div class="flex items-center gap-2">
+                <label for="speedSlider" class="text-xs text-slate-400 whitespace-nowrap">Speed:</label>
+                <input
+                  id="speedSlider"
+                  type="range"
+                  min="150"
+                  max="1500"
+                  step="50"
+                  value="750"
+                  class="w-24 accent-sky-500 cursor-pointer"
+                />
+                <span id="speedLabel" class="text-xs font-mono text-slate-300 w-11 text-right">1.0x</span>
+              </div>
+
+              <div class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-slate-300">
+                Step <span id="stepCounter" class="text-sky-400 font-bold">0</span> / <span id="totalSteps">0</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Plain-English Algorithmic Intuition & Step Explanation Box -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+              Step Execution & Two-Pointer Invariant
+            </h2>
+            <span id="actionTag" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+              INITIALIZE
+            </span>
+          </div>
+
+          <p id="stepExplanation" class="text-sm text-slate-200 leading-relaxed bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5">
+            Initializing pointers at both ends of the elevation map.
+          </p>
+
+          <!-- Key Algorithmic Proof Callout -->
+          <div id="invariantNote" class="text-xs text-slate-400 bg-sky-950/20 border border-sky-500/20 rounded-xl p-3 leading-relaxed">
+            <strong class="text-sky-300 font-semibold">Why this works without scanning the middle:</strong>
+            At any index <code class="text-slate-200 font-mono">i</code>, trapped water depends on <code class="text-slate-200 font-mono">min(max_left, max_right) - height[i]</code>. Because we always advance the side with the smaller max (<code class="text-cyan-300 font-mono">leftmax &lt; rightmax</code> or vice versa), we already guarantee a taller wall exists on the opposite side—so the smaller max alone strictly determines the water ceiling!
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column (5 cols): Live Variable Watch + Synced Python Code -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Variable Watch Panel -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 class="text-sm font-semibold text-white">Live Variable Watch</h2>
+            <span class="text-[11px] font-mono text-slate-400">State Inspector</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2.5 font-mono">
+            <!-- l -->
+            <div id="card-l" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 transition-colors">
+              <div class="text-[11px] text-cyan-400 font-semibold">l (left)</div>
+              <div id="val-l" class="text-lg font-bold text-white mt-0.5">0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">h[l] = <span id="val-hl" class="text-slate-200">0</span></div>
+            </div>
+
+            <!-- r -->
+            <div id="card-r" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 transition-colors">
+              <div class="text-[11px] text-amber-400 font-semibold">r (right)</div>
+              <div id="val-r" class="text-lg font-bold text-white mt-0.5">0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">h[r] = <span id="val-hr" class="text-slate-200">0</span></div>
+            </div>
+
+            <!-- leftmax -->
+            <div id="card-leftmax" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 transition-colors">
+              <div class="text-[11px] text-cyan-300 font-semibold">leftmax</div>
+              <div id="val-leftmax" class="text-lg font-bold text-cyan-400 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">max(0..l)</div>
+            </div>
+
+            <!-- rightmax -->
+            <div id="card-rightmax" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 transition-colors">
+              <div class="text-[11px] text-amber-300 font-semibold">rightmax</div>
+              <div id="val-rightmax" class="text-lg font-bold text-amber-400 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">max(r..n-1)</div>
+            </div>
+          </div>
+
+          <!-- Accumulated Result Banner -->
+          <div id="card-res" class="mt-3 bg-gradient-to-r from-sky-950/80 to-slate-950 border border-sky-500/30 rounded-xl px-4 py-3 flex items-center justify-between font-mono">
+            <div>
+              <div class="text-xs text-sky-300 font-semibold">res (Total Trapped Water)</div>
+              <div id="val-res-delta" class="text-[11px] text-slate-400 mt-0.5">+0 units this step</div>
+            </div>
+            <div id="val-res" class="text-2xl font-bold text-sky-400">0</div>
+          </div>
+        </section>
+
+        <!-- Python Code Panel with Line-by-Line Sync -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+          <div class="px-4 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-1.5 text-xs font-mono text-slate-400">solution.py</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-500">Python 3</span>
+          </div>
+
+          <div id="codeContainer" class="py-3 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto bg-slate-950/60">
+            <!-- Code lines injected by JS -->
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Exact Python source code lines matching user's implementation
+    const PYTHON_CODE = [
+      { line: 1, text: 'class Solution:' },
+      { line: 2, text: '    def trap(self, height: List[int]) -> int:' },
+      { line: 3, text: '        if not height:' },
+      { line: 4, text: '            return 0' },
+      { line: 5, text: '        l,r=0,len(height)-1' },
+      { line: 6, text: '        leftmax,rightmax=height[l],height[r]' },
+      { line: 7, text: '' },
+      { line: 8, text: '        res=0' },
+      { line: 9, text: '' },
+      { line: 10, text: '        while l<r:' },
+      { line: 11, text: '            if leftmax<rightmax:' },
+      { line: 12, text: '                l+=1' },
+      { line: 13, text: '                leftmax=max(leftmax,height[l])' },
+      { line: 14, text: '                res+=leftmax-height[l]' },
+      { line: 15, text: '            else:' },
+      { line: 16, text: '                r-=1' },
+      { line: 17, text: '                rightmax=max(rightmax,height[r])' },
+      { line: 18, text: '                res+=rightmax-height[r]' },
+      { line: 19, text: '        return res' }
+    ];
+
+    // Global application state
+    let heights = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1];
+    let traceSteps = [];
+    let currentStepIdx = 0;
+    let isPlaying = false;
+    let playTimer = null;
+    let stepDelayMs = 750;
+
+    // Syntax highlight helper for Python lines
+    function highlightPythonSyntax(rawText) {
+      if (!rawText) return '&nbsp;';
+      let escaped = rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Highlight keywords, builtins, types, and variables cleanly
+      escaped = escaped
+        .replace(/\b(class|def|if|not|return|while|else)\b/g, '<span class="text-purple-400 font-semibold">$1</span>')
+        .replace(/\b(List|int)\b/g, '<span class="text-emerald-400">$1</span>')
+        .replace(/\b(len|max)\b/g, '<span class="text-sky-300">$1</span>')
+        .replace(/\b(leftmax)\b/g, '<span class="text-cyan-300">$1</span>')
+        .replace(/\b(rightmax)\b/g, '<span class="text-amber-300">$1</span>')
+        .replace(/\b(res)\b/g, '<span class="text-sky-400 font-semibold">$1</span>')
+        .replace(/\b(0|1)\b/g, '<span class="text-orange-300">$1</span>');
+
+      return escaped;
+    }
+
+    // Render static Python code lines once
+    function renderCodePanel() {
+      const container = document.getElementById('codeContainer');
+      container.innerHTML = PYTHON_CODE.map(item => `
+        <div id="code-line-${item.line}" class="code-line flex items-center px-4 py-0.5 border-l-4 border-transparent">
+          <span class="w-7 text-right pr-3 text-slate-600 select-none text-[11px]">${item.line}</span>
+          <pre class="whitespace-pre text-slate-200">${highlightPythonSyntax(item.text)}</pre>
+        </div>
+      `).join('');
+    }
+
+    // Generate complete execution trace of the algorithm for any input array
+    function buildExecutionTrace(arr) {
+      const steps = [];
+      const n = arr.length;
+      const water = new Array(n).fill(0);
+
+      if (n === 0) {
+        steps.push({
+          line: 4,
+          l: -1,
+          r: -1,
+          leftmax: 0,
+          rightmax: 0,
+          res: 0,
+          delta: 0,
+          water: [],
+          activeIdx: -1,
+          tag: 'EMPTY INPUT',
+          changedVars: [],
+          explanation: 'Input array is empty, so return 0 immediately.'
+        });
+        return steps;
+      }
+
+      let l = 0;
+      let r = n - 1;
+      let leftmax = arr[l];
+      let rightmax = arr[r];
+      let res = 0;
+
+      // Step 0: Initialization (lines 5-8)
+      steps.push({
+        line: 8,
+        l,
+        r,
+        leftmax,
+        rightmax,
+        res,
+        delta: 0,
+        water: [...water],
+        activeIdx: -1,
+        tag: 'INITIALIZE',
+        changedVars: ['l', 'r', 'leftmax', 'rightmax', 'res'],
+        explanation: `Set l = 0 (height ${arr[l]}) and r = ${r} (height ${arr[r]}). Initialize leftmax = ${leftmax}, rightmax = ${rightmax}, and res = 0.`
+      });
+
+      while (l < r) {
+        // Branch comparison step (line 11 or 15)
+        const goLeft = leftmax < rightmax;
+        steps.push({
+          line: goLeft ? 11 : 15,
+          l,
+          r,
+          leftmax,
+          rightmax,
+          res,
+          delta: 0,
+          water: [...water],
+          activeIdx: -1,
+          tag: goLeft ? 'leftmax < rightmax' : 'leftmax >= rightmax',
+          changedVars: [],
+          explanation: goLeft
+            ? `Since leftmax (${leftmax}) < rightmax (${rightmax}), the left side is the bottleneck. We know a wall of at least ${rightmax} exists on the right, so moving l inward is safe.`
+            : `Since leftmax (${leftmax}) >= rightmax (${rightmax}), the right side is the bottleneck (or tied). A wall of at least ${leftmax} exists on the left, so moving r inward is safe.`
+        });
+
+        if (goLeft) {
+          l += 1;
+          const prevLeftMax = leftmax;
+          leftmax = Math.max(leftmax, arr[l]);
+          const added = leftmax - arr[l];
+          res += added;
+          water[l] = added;
+
+          steps.push({
+            line: 14,
+            l,
+            r,
+            leftmax,
+            rightmax,
+            res,
+            delta: added,
+            water: [...water],
+            activeIdx: l,
+            tag: added > 0 ? `+${added} WATER AT l=${l}` : `NEW LEFTMAX AT l=${l}`,
+            changedVars: added > 0 ? ['l', 'res'] : ['l', 'leftmax'],
+            explanation: added > 0
+              ? `Moved l to ${l} (height[${l}] = ${arr[l]}). leftmax stays ${leftmax}. Because rightmax (${rightmax}) > leftmax (${leftmax}), water is bounded by leftmax: trapped += ${leftmax} - ${arr[l]} = +${added} (res = ${res}).`
+              : `Moved l to ${l} (height[${l}] = ${arr[l]}). Updated leftmax = max(${prevLeftMax}, ${arr[l]}) = ${leftmax}. Since height[${l}] equals leftmax, 0 water is trapped here.`
+          });
+        } else {
+          r -= 1;
+          const prevRightMax = rightmax;
+          rightmax = Math.max(rightmax, arr[r]);
+          const added = rightmax - arr[r];
+          res += added;
+          water[r] = added;
+
+          steps.push({
+            line: 18,
+            l,
+            r,
+            leftmax,
+            rightmax,
+            res,
+            delta: added,
+            water: [...water],
+            activeIdx: r,
+            tag: added > 0 ? `+${added} WATER AT r=${r}` : `NEW RIGHTMAX AT r=${r}`,
+            changedVars: added > 0 ? ['r', 'res'] : ['r', 'rightmax'],
+            explanation: added > 0
+              ? `Moved r to ${r} (height[${r}] = ${arr[r]}). rightmax stays ${rightmax}. Because leftmax (${leftmax}) >= rightmax (${rightmax}), water is bounded by rightmax: trapped += ${rightmax} - ${arr[r]} = +${added} (res = ${res}).`
+              : `Moved r to ${r} (height[${r}] = ${arr[r]}). Updated rightmax = max(${prevRightMax}, ${arr[r]}) = ${rightmax}. Since height[${r}] equals rightmax, 0 water is trapped here.`
+          });
+        }
+      }
+
+      // Final return step (line 19)
+      steps.push({
+        line: 19,
+        l,
+        r,
+        leftmax,
+        rightmax,
+        res,
+        delta: 0,
+        water: [...water],
+        activeIdx: -1,
+        tag: 'COMPLETED',
+        changedVars: ['res'],
+        explanation: `Pointers met at l == r (${l}). Loop terminates and returns total trapped rainwater: res = ${res} units.`
+      });
+
+      return steps;
+    }
+
+    // Build initial bar DOM elements for the current heights array
+    function setupChartDOM() {
+      const barsContainer = document.getElementById('barsContainer');
+      const gridLinesLayer = document.getElementById('gridLinesLayer');
+      const maxHeight = Math.max(...heights, 1);
+
+      // Render Y-axis horizontal reference grid lines
+      let gridHTML = '';
+      for (let h = 0; h <= maxHeight; h++) {
+        const bottomPct = (h / maxHeight) * 100;
+        gridHTML += `
+          <div class="absolute left-0 right-0 border-t border-slate-800/70 flex items-center" style="bottom: ${bottomPct}%">
+            <span class="text-[10px] font-mono text-slate-600 pr-1.5 -translate-y-1/2 select-none">${h}</span>
+          </div>
+        `;
+      }
+      gridLinesLayer.innerHTML = gridHTML;
+
+      // Render column slots for each index
+      barsContainer.innerHTML = heights.map((h, idx) => {
+        const barPct = (h / maxHeight) * 100;
+        return `
+          <div id="col-${idx}" class="relative flex-1 h-full flex flex-col justify-end items-center group">
+            <!-- Top Pointer Badges (l and r) -->
+            <div id="ptr-top-${idx}" class="absolute -top-10 flex flex-col items-center z-30 pointer-events-none"></div>
+
+            <!-- Trapped Water Block stacked directly atop Elevation Bar -->
+            <div
+              id="water-${idx}"
+              style="height: 0%"
+              class="water-fill w-full max-w-[44px] bg-sky-500/75 border-x border-t border-sky-300/70 rounded-t-sm relative flex items-center justify-center overflow-hidden shadow-[0_0_15px_rgba(14,165,233,0.25)]"
+            >
+              <span id="water-label-${idx}" class="text-[10px] font-mono font-bold text-white drop-shadow hidden"></span>
+            </div>
+
+            <!-- Elevation Solid Bar -->
+            <div
+              id="bar-${idx}"
+              style="height: ${barPct}%"
+              class="bar-fill w-full max-w-[44px] bg-slate-700 border-x border-t border-slate-500/80 ${h > 0 ? 'rounded-t-sm' : ''} relative flex items-end justify-center pb-1"
+            >
+              ${h > 0 ? `<span class="text-[10px] font-mono font-semibold text-slate-200 select-none">${h}</span>` : ''}
+            </div>
+
+            <!-- Bottom Index Label -->
+            <div id="idx-label-${idx}" class="absolute -bottom-7 text-[11px] font-mono text-slate-400">
+              ${idx}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Update UI to reflect currentStepIdx
+    function renderCurrentStep() {
+      const step = traceSteps[currentStepIdx];
+      if (!step) return;
+
+      const n = heights.length;
+      const maxHeight = Math.max(...heights, 1);
+
+      // 1. Highlight active Python code line
+      PYTHON_CODE.forEach(item => {
+        const el = document.getElementById(`code-line-${item.line}`);
+        if (!el) return;
+        if (item.line === step.line) {
+          el.classList.add('bg-sky-500/15', 'border-sky-400');
+          el.classList.remove('border-transparent');
+        } else {
+          el.classList.remove('bg-sky-500/15', 'border-sky-400');
+          el.classList.add('border-transparent');
+        }
+      });
+
+      // 2. Update Variable Watch Cards
+      document.getElementById('val-l').textContent = step.l >= 0 ? step.l : '-';
+      document.getElementById('val-hl').textContent = step.l >= 0 ? heights[step.l] : '-';
+      document.getElementById('val-r').textContent = step.r >= 0 ? step.r : '-';
+      document.getElementById('val-hr').textContent = step.r >= 0 ? heights[step.r] : '-';
+      document.getElementById('val-leftmax').textContent = step.leftmax;
+      document.getElementById('val-rightmax').textContent = step.rightmax;
+      document.getElementById('val-res').textContent = step.res;
+      document.getElementById('legendWaterCount').textContent = step.res;
+      document.getElementById('badgeLeftMax').textContent = step.leftmax;
+      document.getElementById('badgeRightMax').textContent = step.rightmax;
+
+      const deltaEl = document.getElementById('val-res-delta');
+      if (step.delta > 0) {
+        deltaEl.textContent = `+${step.delta} units trapped this step!`;
+        deltaEl.className = 'text-[11px] text-emerald-400 font-semibold mt-0.5';
+      } else {
+        deltaEl.textContent = '+0 units this step';
+        deltaEl.className = 'text-[11px] text-slate-400 mt-0.5';
+      }
+
+      // Pulse border on variables that updated in this step
+      ['l', 'r', 'leftmax', 'rightmax'].forEach(varName => {
+        const card = document.getElementById(`card-${varName}`);
+        if (step.changedVars.includes(varName)) {
+          card.classList.add('border-sky-400', 'bg-slate-900');
+          card.classList.remove('border-slate-800', 'bg-slate-950');
+        } else {
+          card.classList.remove('border-sky-400', 'bg-slate-900');
+          card.classList.add('border-slate-800', 'bg-slate-950');
+        }
+      });
+
+      // 3. Update Bars, Trapped Water, and Pointer Markers
+      for (let i = 0; i < n; i++) {
+        const waterEl = document.getElementById(`water-${i}`);
+        const waterLabel = document.getElementById(`water-label-${i}`);
+        const barEl = document.getElementById(`bar-${i}`);
+        const ptrTop = document.getElementById(`ptr-top-${i}`);
+        const idxLabel = document.getElementById(`idx-label-${i}`);
+
+        const wUnits = step.water[i] || 0;
+        const wPct = (wUnits / maxHeight) * 100;
+        waterEl.style.height = `${wPct}%`;
+
+        // Round top corners of bar only when no water sits on top of it
+        if (wUnits > 0) {
+          barEl.classList.remove('rounded-t-sm');
+          waterLabel.textContent = `+${wUnits}`;
+          waterLabel.classList.remove('hidden');
+        } else {
+          if (heights[i] > 0) barEl.classList.add('rounded-t-sm');
+          waterLabel.classList.add('hidden');
+        }
+
+        // Highlight active bar being evaluated
+        if (i === step.activeIdx) {
+          barEl.classList.add('bg-slate-500', 'border-sky-300');
+          barEl.classList.remove('bg-slate-700', 'border-slate-500/80');
+        } else {
+          barEl.classList.remove('bg-slate-500', 'border-sky-300');
+          barEl.classList.add('bg-slate-700', 'border-slate-500/80');
+        }
+
+        // Render L and R pointer badges above the respective columns
+        const isL = i === step.l;
+        const isR = i === step.r;
+        if (isL && isR) {
+          ptrTop.innerHTML = `
+            <span class="px-1.5 py-0.5 rounded bg-gradient-to-r from-cyan-500 to-amber-500 text-slate-950 text-[10px] font-mono font-bold shadow">l,r</span>
+            <span class="text-white text-xs leading-none mt-0.5">▼</span>
+          `;
+          idxLabel.className = 'absolute -bottom-7 text-[11px] font-mono font-bold text-white';
+        } else if (isL) {
+          ptrTop.innerHTML = `
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500 text-slate-950 text-[10px] font-mono font-bold shadow">l</span>
+            <span class="text-cyan-400 text-xs leading-none mt-0.5">▼</span>
+          `;
+          idxLabel.className = 'absolute -bottom-7 text-[11px] font-mono font-bold text-cyan-400';
+        } else if (isR) {
+          ptrTop.innerHTML = `
+            <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-mono font-bold shadow">r</span>
+            <span class="text-amber-400 text-xs leading-none mt-0.5">▼</span>
+          `;
+          idxLabel.className = 'absolute -bottom-7 text-[11px] font-mono font-bold text-amber-400';
+        } else {
+          ptrTop.innerHTML = '';
+          idxLabel.className = 'absolute -bottom-7 text-[11px] font-mono text-slate-400';
+        }
+      }
+
+      // 4. Position horizontal dashed leftmax & rightmax lines
+      const leftMaxLine = document.getElementById('leftMaxLine');
+      const rightMaxLine = document.getElementById('rightMaxLine');
+      document.getElementById('leftMaxLineVal').textContent = step.leftmax;
+      document.getElementById('rightMaxLineVal').textContent = step.rightmax;
+
+      if (n > 0 && step.l >= 0 && step.r >= 0) {
+        const leftBottomPct = (step.leftmax / maxHeight) * 100;
+        const rightBottomPct = (step.rightmax / maxHeight) * 100;
+        const leftWidthPct = Math.max(((step.l + 1) / n) * 100, 12);
+        const rightWidthPct = Math.max(((n - step.r) / n) * 100, 12);
+
+        leftMaxLine.style.bottom = `${leftBottomPct}%`;
+        leftMaxLine.style.width = `${leftWidthPct}%`;
+
+        rightMaxLine.style.bottom = `${rightBottomPct}%`;
+        rightMaxLine.style.width = `${rightWidthPct}%`;
+      }
+
+      // 5. Update Step Explanation & Playback Controls
+      document.getElementById('stepExplanation').textContent = step.explanation;
+      document.getElementById('actionTag').textContent = step.tag;
+      document.getElementById('stepCounter').textContent = currentStepIdx;
+      document.getElementById('totalSteps').textContent = traceSteps.length - 1;
+
+      document.getElementById('btnPrev').disabled = currentStepIdx === 0;
+      document.getElementById('btnNext').disabled = currentStepIdx === traceSteps.length - 1;
+    }
+
+    // Playback Controls
+    function nextStep() {
+      if (currentStepIdx < traceSteps.length - 1) {
+        currentStepIdx++;
+        renderCurrentStep();
+      } else {
+        pauseSimulation();
+      }
+    }
+
+    function prevStep() {
+      pauseSimulation();
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderCurrentStep();
+      }
+    }
+
+    function resetSimulation() {
+      pauseSimulation();
+      currentStepIdx = 0;
+      renderCurrentStep();
+    }
+
+    function startSimulation() {
+      if (currentStepIdx >= traceSteps.length - 1) {
+        currentStepIdx = 0;
+        renderCurrentStep();
+      }
+      isPlaying = true;
+      document.getElementById('iconPlay').classList.add('hidden');
+      document.getElementById('iconPause').classList.remove('hidden');
+      document.getElementById('playPauseText').textContent = 'Pause';
+
+      clearInterval(playTimer);
+      playTimer = setInterval(() => {
+        if (currentStepIdx < traceSteps.length - 1) {
+          currentStepIdx++;
+          renderCurrentStep();
+        } else {
+          pauseSimulation();
+        }
+      }, stepDelayMs);
+    }
+
+    function pauseSimulation() {
+      isPlaying = false;
+      clearInterval(playTimer);
+      document.getElementById('iconPlay').classList.remove('hidden');
+      document.getElementById('iconPause').classList.add('hidden');
+      document.getElementById('playPauseText').textContent = 'Auto-Play';
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        pauseSimulation();
+      } else {
+        startSimulation();
+      }
+    }
+
+    // Toast notification helpers
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toastMessage').classList.add('hidden');
+    }
+
+    // Load a preset or parsed custom array
+    function initializeWithHeights(newHeights) {
+      pauseSimulation();
+      hideToast();
+      heights = newHeights;
+      document.getElementById('arrayInput').value = heights.join(', ');
+      traceSteps = buildExecutionTrace(heights);
+      currentStepIdx = 0;
+      setupChartDOM();
+      renderCurrentStep();
+    }
+
+    function loadPreset(arr) {
+      initializeWithHeights(arr);
+    }
+
+    // Handle Custom Input Submission
+    document.getElementById('customArrayForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('arrayInput').value.trim();
+      const cleaned = raw.replace(/^\[|\]$/g, '');
+
+      if (!cleaned) {
+        showToast('Please enter a comma-separated list of non-negative integers.');
+        return;
+      }
+
+      const parts = cleaned.split(/[\s,]+/).filter(Boolean);
+      const parsed = [];
+
+      for (const part of parts) {
+        if (!/^\d+$/.test(part)) {
+          showToast(`Invalid elevation "${part}". Only non-negative integers are allowed.`);
+          return;
+        }
+        const val = parseInt(part, 10);
+        if (val > 50) {
+          showToast('Please keep bar heights <= 50 for optimal visual scaling.');
+          return;
+        }
+        parsed.push(val);
+      }
+
+      if (parsed.length > 24) {
+        showToast('Please enter at most 24 bars so labels stay crisp and legible.');
+        return;
+      }
+
+      initializeWithHeights(parsed);
+    });
+
+    // Speed Slider Listener
+    document.getElementById('speedSlider').addEventListener('input', (e) => {
+      // Invert slider so right = faster
+      const sliderVal = parseInt(e.target.value, 10);
+      stepDelayMs = 1650 - sliderVal;
+      const multiplier = (750 / stepDelayMs).toFixed(1);
+      document.getElementById('speedLabel').textContent = `${multiplier}x`;
+
+      if (isPlaying) {
+        startSimulation();
+      }
+    });
+
+    // Keyboard shortcuts (Left/Right arrow & Spacebar)
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        pauseSimulation();
+        nextStep();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevStep();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // Bootstrap on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCodePanel();
+      initializeWithHeights(heights);
+    });
+  </script>
+</body>
+</html>
