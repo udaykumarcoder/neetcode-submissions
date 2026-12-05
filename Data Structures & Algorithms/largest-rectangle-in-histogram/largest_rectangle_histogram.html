@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Largest Rectangle in Histogram (LeetCode 84) Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for clean developer UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    @keyframes stackPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .stack-item-enter {
+      animation: stackPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.relative{position:relative}.sticky{position:sticky}.top-0{top:0px}.z-30{z-index:30}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-3{margin-bottom:0.75rem}.ml-2{margin-left:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-4{margin-top:1rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-72{height:18rem}.h-9{height:2.25rem}.h-full{height:100%}.min-h-\[140px\]{min-height:140px}.min-h-screen{min-height:100vh}.w-2\.5{width:0.625rem}.w-20{width:5rem}.w-3{width:0.75rem}.w-32{width:8rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-9{width:2.25rem}.w-full{width:100%}.w-7{width:1.75rem}.max-w-7xl{max-width:80rem}.flex-1{flex:1 1 0%}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.select-text{-webkit-user-select:text;user-select:text}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-col-reverse{flex-direction:column-reverse}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-start{justify-content:flex-start}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-pre{white-space:pre}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-sm{border-radius:0.125rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.rounded-b-xl{border-bottom-right-radius:0.75rem;border-bottom-left-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-x-2{border-left-width:2px;border-right-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-dashed{border-style:dashed}.border-amber-500\/20{border-color:rgb(245 158 11 / 0.2)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-emerald-500\/20{border-color:rgb(16 185 129 / 0.2)}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-500\/80{background-color:rgb(245 158 11 / 0.8)}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/80{background-color:rgb(16 185 129 / 0.8)}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-rose-500\/35{background-color:rgb(244 63 94 / 0.35)}.bg-rose-500\/80{background-color:rgb(244 63 94 / 0.8)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200\/70{background-color:rgb(226 232 240 / 0.7)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/60{background-color:rgb(248 250 252 / 0.6)}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.fill-slate-300{fill:#cbd5e1}.fill-slate-400{fill:#94a3b8}.fill-slate-500{fill:#64748b}.fill-slate-700{fill:#334155}.fill-amber-500{fill:#f59e0b}.fill-amber-500\/85{fill:rgb(245 158 11 / 0.85)}.fill-indigo-500\/80{fill:rgb(99 102 241 / 0.8)}.fill-emerald-600{fill:#059669}.fill-rose-500\/75{fill:rgb(244 63 94 / 0.75)}.fill-sky-500{fill:#0ea5e9}.fill-white{fill:#fff}.stroke-slate-400{stroke:#94a3b8}.stroke-amber-400{stroke:#fbbf24}.stroke-indigo-400{stroke:#818cf8}.stroke-rose-400{stroke:#fb7185}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.pt-3{padding-top:0.75rem}.pr-3{padding-right:0.75rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Inter, sans-serif}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-6{line-height:1.5rem}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-sky-500{--tw-text-opacity:1;color:rgb(14 165 233 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.accent-indigo-600{accent-color:#4f46e5}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-500\/20{--tw-shadow-color:rgb(99 102 241 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-150{transition-duration:150ms}.duration-300{transition-duration:300ms}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100\/60:hover{background-color:rgb(241 245 249 / 0.6)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:opacity-40:disabled{opacity:0.4}.dark\:block:is(.dark *){display:block}.dark\:hidden:is(.dark *){display:none}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.dark\:border-slate-800\/80:is(.dark *){border-color:rgb(30 41 59 / 0.8)}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/90:is(.dark *){background-color:rgb(30 41 59 / 0.9)}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-900\/80:is(.dark *){background-color:rgb(15 23 42 / 0.8)}.dark\:bg-slate-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-950\/50:is(.dark *){background-color:rgb(2 6 23 / 0.5)}.dark\:bg-slate-950\/70:is(.dark *){background-color:rgb(2 6 23 / 0.7)}.dark\:bg-indigo-500\/20:is(.dark *){background-color:rgb(99 102 241 / 0.2)}.dark\:fill-slate-200:is(.dark *){fill:#e2e8f0}.dark\:fill-slate-400:is(.dark *){fill:#94a3b8}.dark\:fill-slate-500:is(.dark *){fill:#64748b}.dark\:fill-slate-700:is(.dark *){fill:#334155}.dark\:fill-emerald-400:is(.dark *){fill:#34d399}.dark\:stroke-slate-600:is(.dark *){stroke:#475569}.dark\:text-amber-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.dark\:text-indigo-400:is(.dark *){--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.dark\:text-rose-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.dark\:text-slate-100:is(.dark *){--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.dark\:text-slate-500:is(.dark *){--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.dark\:text-slate-600:is(.dark *){--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.dark\:text-slate-800:is(.dark *){--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.dark\:text-indigo-300:is(.dark *){--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.dark\:hover\:bg-slate-700:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800\/40:hover:is(.dark *){background-color:rgb(30 41 59 / 0.4)}@media (min-width: 640px){.sm\:block{display:block}.sm\:h-80{height:20rem}.sm\:w-44{width:11rem}.sm\:flex-initial{flex:0 1 auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:text-\[13px\]{font-size:13px}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}@media (min-width: 1280px){.xl\:flex{display:flex}}</style></head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans transition-colors duration-200 flex flex-col">
+
+  <!-- Top Header & Controls Bar -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Title & Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Largest Rectangle in Histogram</h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">LeetCode 84</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Monotonic Increasing Stack • O(n) Time &amp; O(n) Space</p>
+        </div>
+      </div>
+
+      <!-- Input Array & Presets -->
+      <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl p-1 shadow-inner">
+          <label for="heightsInput" class="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 px-2">heights =</label>
+          <input id="heightsInput" type="text" value="5, 6, 2" placeholder="e.g. 5, 6, 2" class="bg-transparent font-mono text-sm w-32 sm:w-44 focus:outline-none text-slate-900 dark:text-slate-100 px-1">
+          <button id="loadBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold transition shadow-sm cursor-pointer">
+            Load
+          </button>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="hidden xl:flex items-center gap-1.5">
+          <button data-preset="5, 6, 2" class="preset-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition cursor-pointer">[5,6,2]</button>
+          <button data-preset="2, 1, 5, 6, 2, 3" class="preset-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition cursor-pointer">[2,1,5,6,2,3]</button>
+          <button data-preset="2, 4" class="preset-btn text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition cursor-pointer">[2,4]</button>
+        </div>
+
+        <!-- Theme Toggle & Download -->
+        <div class="flex items-center gap-1.5">
+          <button id="themeToggle" title="Toggle Light/Dark Theme" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+          </button>
+
+          <button id="downloadBtn" title="Download Standalone HTML File" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            <span class="hidden md:inline">Download HTML</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Error Banner (No alert() used) -->
+    <div id="errorBanner" class="hidden bg-rose-500/15 border-t border-rose-500/30 text-rose-600 dark:text-rose-400 px-4 py-2 text-xs font-medium text-center"></div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left Column: Histogram Visualization + Playback + Explanation (7 cols on lg) -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Histogram Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Histogram &amp; Area Canvas</span>
+            <span id="phaseBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">Cleanup Loop</span>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block"></span>In Stack</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>Current (i)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/35 border border-rose-500 inline-block"></span>Eval Area</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border-2 border-dashed border-emerald-500 inline-block"></span>Best maxArea</span>
+          </div>
+        </div>
+
+        <!-- SVG Container -->
+        <div id="canvasWrapper" class="relative w-full h-72 sm:h-80 bg-slate-50 dark:bg-slate-950/70 rounded-xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden select-none">
+          <svg id="histogramSvg" class="w-full h-full" viewBox="0 0 681.828125 318">
+          <line x1="42" y1="276" x2="657.828125" y2="276" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1"></line>
+          <text x="34" y="280" text-anchor="end" class="fill-slate-400 dark:fill-slate-500 font-mono text-[11px]">0</text>
+        
+          <line x1="42" y1="235.66666666666669" x2="657.828125" y2="235.66666666666669" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1"></line>
+          <text x="34" y="239.66666666666669" text-anchor="end" class="fill-slate-400 dark:fill-slate-500 font-mono text-[11px]">1</text>
+        
+          <line x1="42" y1="195.33333333333334" x2="657.828125" y2="195.33333333333334" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1"></line>
+          <text x="34" y="199.33333333333334" text-anchor="end" class="fill-slate-400 dark:fill-slate-500 font-mono text-[11px]">2</text>
+        
+          <line x1="42" y1="155" x2="657.828125" y2="155" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1"></line>
+          <text x="34" y="159" text-anchor="end" class="fill-slate-400 dark:fill-slate-500 font-mono text-[11px]">3</text>
+        
+          <line x1="42" y1="114.66666666666669" x2="657.828125" y2="114.66666666666669" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1"></line>
+          <text x="34" y="118.66666666666669" text-anchor="end" class="fill-slate-400 dark:fill-slate-500 font-mono text-[11px]">4</text>
+        
+          <line x1="42" y1="74.33333333333331" x2="657.828125" y2="74.33333333333331" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1"></line>
+          <text x="34" y="78.33333333333331" text-anchor="end" class="fill-slate-400 dark:fill-slate-500 font-mono text-[11px]">5</text>
+        
+          <line x1="42" y1="34" x2="657.828125" y2="34" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1"></line>
+          <text x="34" y="38" text-anchor="end" class="fill-slate-400 dark:fill-slate-500 font-mono text-[11px]">6</text>
+        
+          <g class="transition-all duration-300">
+            <rect x="49" y="74.33333333333331" width="139.95703125" height="201.66666666666669" rx="6" class="fill-indigo-500/80 stroke-indigo-400" stroke-width="1.5"></rect>
+            <!-- Height value above bar -->
+            <text x="118.978515625" y="67.33333333333331" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 font-mono text-xs font-bold">5</text>
+            <!-- Index below axis -->
+            <text x="118.978515625" y="294" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 font-mono text-xs ">i=0</text>
+          </g>
+        
+          <g class="transition-all duration-300">
+            <rect x="202.95703125" y="34" width="139.95703125" height="242" rx="6" class="fill-slate-300 dark:fill-slate-700 stroke-slate-400 dark:stroke-slate-600" stroke-width="1.5"></rect>
+            <!-- Height value above bar -->
+            <text x="272.935546875" y="27" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 font-mono text-xs font-bold">6</text>
+            <!-- Index below axis -->
+            <text x="272.935546875" y="294" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 font-mono text-xs ">i=1</text>
+          </g>
+        
+          <g class="transition-all duration-300">
+            <rect x="356.9140625" y="195.33333333333334" width="139.95703125" height="80.66666666666666" rx="6" class="fill-slate-300 dark:fill-slate-700 stroke-slate-400 dark:stroke-slate-600" stroke-width="1.5"></rect>
+            <!-- Height value above bar -->
+            <text x="426.892578125" y="188.33333333333334" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 font-mono text-xs font-bold">2</text>
+            <!-- Index below axis -->
+            <text x="426.892578125" y="294" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 font-mono text-xs ">i=2</text>
+          </g>
+        
+          <g class="transition-all duration-300">
+            <rect x="510.87109375" y="155" width="139.95703125" height="121" rx="6" class="fill-indigo-500/80 stroke-indigo-400" stroke-width="1.5"></rect>
+            <!-- Height value above bar -->
+            <text x="580.849609375" y="148" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 font-mono text-xs font-bold">3</text>
+            <!-- Index below axis -->
+            <text x="580.849609375" y="294" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 font-mono text-xs ">i=3</text>
+          </g>
+        
+          <rect x="47" y="72.33333333333331" width="297.9140625" height="205.66666666666669" rx="8" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6 4"></rect>
+          <text x="195.95703125" y="66.33333333333331" text-anchor="middle" class="fill-emerald-600 dark:fill-emerald-400 font-mono text-[11px] font-bold">
+            Best: 10
+          </text>
+        
+          <rect x="510.87109375" y="155" width="139.95703125" height="121" rx="6" fill="rgba(244, 63, 94, 0.28)" stroke="#f43f5e" stroke-width="2"></rect>
+          <rect x="538.849609375" y="203.5" width="84" height="24" rx="6" fill="#e11d48"></rect>
+          <text x="580.849609375" y="219.5" text-anchor="middle" class="fill-white font-mono text-xs font-bold">
+            Area = 3
+          </text>
+        </svg>
+        </div>
+
+        <!-- Playback Controls Bar -->
+        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="resetBtn" title="Reset to Step 0" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+            </button>
+
+            <button id="prevBtn" title="Previous Step (Left Arrow)" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-xs font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+              <span>Prev</span>
+            </button>
+
+            <button id="playPauseBtn" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-500/20 transition cursor-pointer">
+              <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path>
+              </svg>
+              <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"></path>
+              </svg>
+              <span id="playPauseText">Auto-Play</span>
+            </button>
+
+            <button id="nextBtn" title="Next Step (Right Arrow)" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 text-xs font-semibold transition cursor-pointer">
+              <span>Next</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Step Counter & Speed -->
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+              <label for="speedSlider" class="text-xs text-slate-500 dark:text-slate-400 font-medium">Speed</label>
+              <input id="speedSlider" type="range" min="200" max="2000" step="100" value="1000" class="w-20 accent-indigo-600 cursor-pointer">
+            </div>
+            <span id="stepCounter" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Step 17 / 18</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step Explanation & Formula Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Execution Step Insight</span>
+          <span id="formulaBadge" class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">3 * (4 - 3) = 3</span>
+        </div>
+        <p id="stepExplanation" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">Remaining stack entry <code>(3, 3)</code> extended all the way to the end (<code>len(heights) = 4</code>). Area = <b>3 × (4 - 3) = 3</b>.</p>
+      </div>
+
+      <!-- Live Variables & Monotonic Stack Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+        <!-- Variables State -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Variables State</h2>
+          <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400 text-[11px]">i (index)</div>
+              <div id="varI" class="text-base font-bold text-amber-500 mt-0.5">3</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400 text-[11px]">h (height)</div>
+              <div id="varH" class="text-base font-bold text-amber-500 mt-0.5">3</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400 text-[11px]">start</div>
+              <div id="varStart" class="text-base font-bold text-sky-500 mt-0.5">3</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400 text-[11px]">maxArea</div>
+              <div id="varMaxArea" class="text-base font-bold text-emerald-500 mt-0.5">10</div>
+            </div>
+            <div class="col-span-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-slate-400 text-[11px]">len(heights)</span>
+              <span id="varLen" class="font-bold text-slate-700 dark:text-slate-200">4</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monotonic Stack Visualization -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Monotonic Stack</h2>
+            <span class="text-[11px] font-mono text-slate-400">(start, height)</span>
+          </div>
+          <div id="stackContainer" class="flex-1 min-h-[140px] bg-slate-50 dark:bg-slate-950 border-x-2 border-b-2 border-slate-300 dark:border-slate-700 rounded-b-xl p-2.5 flex flex-col-reverse gap-2 justify-start overflow-y-auto">
+          <div class="stack-item-enter flex items-center justify-between px-3 py-2 rounded-xl border font-mono text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+            <span>(index: <b>0</b>, height: <b>2</b>)</span>
+            
+          </div>
+        
+          <div class="stack-item-enter flex items-center justify-between px-3 py-2 rounded-xl border font-mono text-xs bg-indigo-500/15 border-indigo-500/40 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm">
+            <span>(index: <b>3</b>, height: <b>3</b>)</span>
+            <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-600 text-white">Top</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Exact Python Code Synchronized Panel (5 cols on lg) -->
+    <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+          <span class="ml-2 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">solution.py</span>
+        </div>
+        <span class="text-[11px] font-mono text-slate-400">Python 3</span>
+      </div>
+
+      <div id="codePanel" class="flex-1 py-3 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto select-text">
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">1</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200"><span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;class Solution:</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">2</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">    <span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;def largestRectangleArea(<span class="text-rose-&lt;span class=" text-amber-600="" dark:text-amber-400"="">500</span> dark:text-rose-<span class="text-amber-600 dark:text-amber-400">400</span> italic"&gt;self, heights: <span class="text-sky-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-sky-<span class="text-amber-600 dark:text-amber-400">400</span>"&gt;List[<span class="text-sky-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-sky-<span class="text-amber-600 dark:text-amber-400">400</span>"&gt;int]) -&gt; <span class="text-sky-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-sky-<span class="text-amber-600 dark:text-amber-400">400</span>"&gt;int:</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">3</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">        maxArea = <span class="text-amber-600 dark:text-amber-400">0</span></pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">4</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">        stack = [] <span class="text-slate-400 dark:text-slate-500 italic"># pair: (index, height)</span></pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">5</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">&nbsp;</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">6</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">        <span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;for i, h <span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;in <span class="text-sky-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-sky-<span class="text-amber-600 dark:text-amber-400">400</span>"&gt;enumerate(heights):</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">7</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">            start = i</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">8</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">            <span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;while stack <span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;and stack[-<span class="text-amber-600 dark:text-amber-400">1</span>][<span class="text-amber-600 dark:text-amber-400">1</span>] &gt; h:</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">9</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">                index, height = stack.pop()</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">10</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">                maxArea = <span class="text-sky-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-sky-<span class="text-amber-600 dark:text-amber-400">400</span>"&gt;max(maxArea, height * (i - index))</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">11</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">                start = index</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">12</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">            stack.append((start, h))</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">13</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">&nbsp;</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">14</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">        <span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;for i, h <span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;in stack:</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 bg-indigo-500/15 dark:bg-indigo-500/20 border-l-4 border-indigo-500">
+            <span class="w-7 text-right pr-3 select-none text-indigo-600 dark:text-indigo-400 font-bold">15</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">            maxArea = <span class="text-sky-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-sky-<span class="text-amber-600 dark:text-amber-400">400</span>"&gt;max(maxArea, h * (<span class="text-sky-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-sky-<span class="text-amber-600 dark:text-amber-400">400</span>"&gt;len(heights) - i))</pre>
+          </div>
+        
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+            <span class="w-7 text-right pr-3 select-none text-slate-400 dark:text-slate-600">16</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">        <span class="text-purple-&lt;span class=" text-amber-600="" dark:text-amber-400"="">600</span> dark:text-purple-<span class="text-amber-600 dark:text-amber-400">400</span> font-semibold"&gt;return maxArea</pre>
+          </div>
+        </div>
+
+      <!-- Bottom Quick Walkthrough Summary for [5, 6, 2] or current input -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
+        <div class="font-semibold text-slate-800 dark:text-slate-200">How the algorithm works:</div>
+        <p>• Bars are pushed onto <code class="font-mono text-indigo-500">stack</code> in non-decreasing height order as <code class="font-mono">(start, h)</code>.</p>
+        <p>• When <code class="font-mono text-rose-500">stack[-1][1] &gt; h</code>, taller bars cannot extend further right—we pop them, compute <code class="font-mono">height * (i - index)</code>, and extend <code class="font-mono text-sky-500">start = index</code> backward.</p>
+        <p>• Remaining stack entries extend all the way to <code class="font-mono">len(heights)</code>.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Exact Python lines matching the user's screenshot
+    const PYTHON_CODE_LINES = [
+      { num: 1,  text: 'class Solution:' },
+      { num: 2,  text: '    def largestRectangleArea(self, heights: List[int]) -> int:' },
+      { num: 3,  text: '        maxArea = 0' },
+      { num: 4,  text: '        stack = [] # pair: (index, height)' },
+      { num: 5,  text: '' },
+      { num: 6,  text: '        for i, h in enumerate(heights):' },
+      { num: 7,  text: '            start = i' },
+      { num: 8,  text: '            while stack and stack[-1][1] > h:' },
+      { num: 9,  text: '                index, height = stack.pop()' },
+      { num: 10, text: '                maxArea = max(maxArea, height * (i - index))' },
+      { num: 11, text: '                start = index' },
+      { num: 12, text: '            stack.append((start, h))' },
+      { num: 13, text: '' },
+      { num: 14, text: '        for i, h in stack:' },
+      { num: 15, text: '            maxArea = max(maxArea, h * (len(heights) - i))' },
+      { num: 16, text: '        return maxArea' }
+    ];
+
+    // Application State
+    let heights = [5, 6, 2];
+    let steps = [];
+    let currentStepIndex = 0;
+    let playInterval = null;
+
+    // DOM References
+    const heightsInput = document.getElementById('heightsInput');
+    const loadBtn = document.getElementById('loadBtn');
+    const errorBanner = document.getElementById('errorBanner');
+    const histogramSvg = document.getElementById('histogramSvg');
+    const codePanel = document.getElementById('codePanel');
+    const stackContainer = document.getElementById('stackContainer');
+    const stepExplanation = document.getElementById('stepExplanation');
+    const formulaBadge = document.getElementById('formulaBadge');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const stepCounter = document.getElementById('stepCounter');
+
+    const varI = document.getElementById('varI');
+    const varH = document.getElementById('varH');
+    const varStart = document.getElementById('varStart');
+    const varMaxArea = document.getElementById('varMaxArea');
+    const varLen = document.getElementById('varLen');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const playPauseText = document.getElementById('playPauseText');
+    const speedSlider = document.getElementById('speedSlider');
+    const themeToggle = document.getElementById('themeToggle');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // Simple syntax highlighter for Python lines
+    function highlightPythonSyntax(line) {
+      if (!line) return '&nbsp;';
+      let escaped = line
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Separate comment if present
+      const commentIdx = escaped.indexOf('#');
+      let codePart = commentIdx !== -1 ? escaped.slice(0, commentIdx) : escaped;
+      let commentPart = commentIdx !== -1 ? `<span class="text-slate-400 dark:text-slate-500 italic">${escaped.slice(commentIdx)}</span>` : '';
+
+      codePart = codePart
+        .replace(/\b(class|def|for|in|while|and|return)\b/g, '<span class="text-purple-600 dark:text-purple-400 font-semibold">$1</span>')
+        .replace(/\b(enumerate|max|len|List|int)\b/g, '<span class="text-sky-600 dark:text-sky-400">$1</span>')
+        .replace(/\b(self)\b/g, '<span class="text-rose-500 dark:text-rose-400 italic">$1</span>')
+        .replace(/\b(\d+)\b/g, '<span class="text-amber-600 dark:text-amber-400">$1</span>');
+
+      return codePart + commentPart;
+    }
+
+    // Render static code structure once
+    function renderCodePanel(activeLine = null) {
+      codePanel.innerHTML = PYTHON_CODE_LINES.map(line => {
+        const isActive = line.num === activeLine;
+        const rowBg = isActive
+          ? 'bg-indigo-500/15 dark:bg-indigo-500/20 border-l-4 border-indigo-500'
+          : 'border-l-4 border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40';
+        const numColor = isActive
+          ? 'text-indigo-600 dark:text-indigo-400 font-bold'
+          : 'text-slate-400 dark:text-slate-600';
+
+        return `
+          <div class="flex items-center px-3 py-0.5 transition-colors duration-150 ${rowBg}">
+            <span class="w-7 text-right pr-3 select-none ${numColor}">${line.num}</span>
+            <pre class="whitespace-pre font-mono text-slate-800 dark:text-slate-200">${highlightPythonSyntax(line.text)}</pre>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Generate complete micro-step trace for the algorithm
+    function generateTrace(arr) {
+      const trace = [];
+      let maxArea = 0;
+      let bestRect = null; // { left, right, height, area }
+      const stack = []; // elements: { index, height }
+      const n = arr.length;
+
+      const cloneStack = () => stack.map(item => ({ ...item }));
+      const cloneBest = () => (bestRect ? { ...bestRect } : null);
+
+      // Step 0: Initialization (Lines 3-4)
+      trace.push({
+        line: 4,
+        phase: 'Initialize',
+        i: null,
+        h: null,
+        start: null,
+        maxArea: 0,
+        stack: [],
+        evalRect: null,
+        poppedBarIndex: null,
+        bestRect: null,
+        formula: 'maxArea = 0, stack = []',
+        explanation: `Initialize <b>maxArea = 0</b> and an empty monotonic stack to store <code>(start_index, height)</code> pairs for <code>heights = [${arr.join(', ')}]</code>.`
+      });
+
+      // Main loop: for i, h in enumerate(heights)
+      for (let i = 0; i < n; i++) {
+        const h = arr[i];
+        let start = i;
+
+        // Line 6 & 7: Enter iteration and set start = i
+        trace.push({
+          line: 7,
+          phase: `Loop 1 (i = ${i})`,
+          i,
+          h,
+          start,
+          maxArea,
+          stack: cloneStack(),
+          evalRect: null,
+          poppedBarIndex: null,
+          bestRect: cloneBest(),
+          formula: `i = ${i}, h = ${h}, start = ${i}`,
+          explanation: `Visit bar at index <b>i = ${i}</b> with height <b>h = ${h}</b>. Initialize <b>start = ${i}</b> (assuming for now it can only start at its own index).`
+        });
+
+        // Line 8: while stack and stack[-1][1] > h
+        while (stack.length > 0 && stack[stack.length - 1].height > h) {
+          const top = stack[stack.length - 1];
+          trace.push({
+            line: 8,
+            phase: `Loop 1 (i = ${i})`,
+            i,
+            h,
+            start,
+            maxArea,
+            stack: cloneStack(),
+            evalRect: null,
+            poppedBarIndex: null,
+            bestRect: cloneBest(),
+            formula: `stack[-1][1] (${top.height}) > h (${h}) → True`,
+            explanation: `Top of stack <code>(${top.index}, ${top.height})</code> has height <b>${top.height} &gt; ${h}</b>. The rectangle of height ${top.height} cannot extend past index ${i}, so we enter the while loop.`
+          });
+
+          // Line 9, 10, 11: Pop, compute area, update start
+          const popped = stack.pop();
+          const width = i - popped.index;
+          const area = popped.height * width;
+          const prevMax = maxArea;
+          if (area > maxArea) {
+            maxArea = area;
+            bestRect = {
+              left: popped.index,
+              right: i,
+              height: popped.height,
+              area
+            };
+          }
+          start = popped.index;
+
+          trace.push({
+            line: 10,
+            phase: `Pop & Evaluate`,
+            i,
+            h,
+            start,
+            maxArea,
+            stack: cloneStack(),
+            evalRect: {
+              left: popped.index,
+              right: i,
+              height: popped.height,
+              area
+            },
+            poppedBarIndex: popped.index,
+            bestRect: cloneBest(),
+            formula: `${popped.height} * (${i} - ${popped.index}) = ${area}`,
+            explanation: `Popped <code>(${popped.index}, ${popped.height})</code>. Width is <code>i - index = ${i} - ${popped.index} = ${width}</code>, giving area <b>${popped.height} × ${width} = ${area}</b>${area > prevMax ? ` (new <b>maxArea = ${maxArea}</b>!)` : ''}. Extend <b>start = ${start}</b> backward.`
+          });
+        }
+
+        // Check condition false (if stack not empty)
+        if (stack.length > 0) {
+          const top = stack[stack.length - 1];
+          trace.push({
+            line: 8,
+            phase: `Loop 1 (i = ${i})`,
+            i,
+            h,
+            start,
+            maxArea,
+            stack: cloneStack(),
+            evalRect: null,
+            poppedBarIndex: null,
+            bestRect: cloneBest(),
+            formula: `stack[-1][1] (${top.height}) > h (${h}) → False`,
+            explanation: `Top of stack <code>(${top.index}, ${top.height})</code> has height <b>${top.height} ≤ ${h}</b>. Monotonic order is preserved, so the while loop terminates.`
+          });
+        }
+
+        // Line 12: stack.append((start, h))
+        stack.push({ index: start, height: h });
+        trace.push({
+          line: 12,
+          phase: `Push to Stack`,
+          i,
+          h,
+          start,
+          maxArea,
+          stack: cloneStack(),
+          evalRect: null,
+          poppedBarIndex: null,
+          bestRect: cloneBest(),
+          formula: `stack.append((${start}, ${h}))`,
+          explanation: `Push <code>(${start}, ${h})</code> onto the stack. Notice how index <b>${start}</b> records the earliest index from which height <b>${h}</b> can extend right.`
+        });
+      }
+
+      // Second loop: for i, h in stack
+      for (let idx = 0; idx < stack.length; idx++) {
+        const item = stack[idx];
+        const width = n - item.index;
+        const area = item.height * width;
+        const prevMax = maxArea;
+        if (area > maxArea) {
+          maxArea = area;
+          bestRect = {
+            left: item.index,
+            right: n,
+            height: item.height,
+            area
+          };
+        }
+
+        trace.push({
+          line: 15,
+          phase: `Cleanup Loop`,
+          i: item.index,
+          h: item.height,
+          start: item.index,
+          maxArea,
+          stack: cloneStack(),
+          evalRect: {
+            left: item.index,
+            right: n,
+            height: item.height,
+            area
+          },
+          poppedBarIndex: null,
+          bestRect: cloneBest(),
+          formula: `${item.height} * (${n} - ${item.index}) = ${area}`,
+          explanation: `Remaining stack entry <code>(${item.index}, ${item.height})</code> extended all the way to the end (<code>len(heights) = ${n}</code>). Area = <b>${item.height} × (${n} - ${item.index}) = ${area}</b>${area > prevMax ? ` (new <b>maxArea = ${maxArea}</b>!)` : ''}.`
+        });
+      }
+
+      // Line 16: return maxArea
+      trace.push({
+        line: 16,
+        phase: `Complete`,
+        i: null,
+        h: null,
+        start: null,
+        maxArea,
+        stack: cloneStack(),
+        evalRect: null,
+        poppedBarIndex: null,
+        bestRect: cloneBest(),
+        formula: `return ${maxArea}`,
+        explanation: `All bars and remaining stack entries processed! Return final <b>maxArea = ${maxArea}</b>.`
+      });
+
+      return trace;
+    }
+
+    // Render SVG Histogram for current step
+    function renderHistogram(step) {
+      const rect = histogramSvg.getBoundingClientRect();
+      const width = rect.width || 600;
+      const height = rect.height || 300;
+      histogramSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+      const padLeft = 42;
+      const padRight = 24;
+      const padTop = 34;
+      const padBottom = 42;
+      const plotW = Math.max(100, width - padLeft - padRight);
+      const plotH = Math.max(80, height - padTop - padBottom);
+
+      const n = heights.length;
+      const maxVal = Math.max(...heights, 1);
+      const slotW = plotW / n;
+      const barGap = Math.min(14, slotW * 0.18);
+      const barW = Math.max(12, slotW - barGap);
+
+      const inStackStarts = new Set(step.stack.map(s => s.index));
+
+      let svgContent = '';
+
+      // Horizontal grid lines & Y-axis labels
+      const gridTicks = Math.min(maxVal, 6);
+      for (let t = 0; t <= gridTicks; t++) {
+        const val = Math.round((maxVal * t) / gridTicks);
+        const y = padTop + plotH - (val / maxVal) * plotH;
+        svgContent += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
+                stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="1" />
+          <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end"
+                class="fill-slate-400 dark:fill-slate-500 font-mono text-[11px]">${val}</text>
+        `;
+      }
+
+      // Draw each histogram bar
+      heights.forEach((h, idx) => {
+        const x = padLeft + idx * slotW + barGap / 2;
+        const barH = (h / maxVal) * plotH;
+        const y = padTop + plotH - barH;
+
+        const isCurrent = step.phase.startsWith('Loop 1') && step.i === idx;
+        const isPopped = step.poppedBarIndex === idx;
+        const isInStack = inStackStarts.has(idx);
+
+        let fillClass = 'fill-slate-300 dark:fill-slate-700';
+        let strokeClass = 'stroke-slate-400 dark:stroke-slate-600';
+
+        if (isCurrent) {
+          fillClass = 'fill-amber-500/85';
+          strokeClass = 'stroke-amber-400';
+        } else if (isPopped) {
+          fillClass = 'fill-rose-500/75';
+          strokeClass = 'stroke-rose-400';
+        } else if (isInStack) {
+          fillClass = 'fill-indigo-500/80';
+          strokeClass = 'stroke-indigo-400';
+        }
+
+        svgContent += `
+          <g class="transition-all duration-300">
+            <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(barH, 2)}" rx="6"
+                  class="${fillClass} ${strokeClass}" stroke-width="1.5" />
+            <!-- Height value above bar -->
+            <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle"
+                  class="fill-slate-700 dark:fill-slate-200 font-mono text-xs font-bold">${h}</text>
+            <!-- Index below axis -->
+            <text x="${x + barW / 2}" y="${padTop + plotH + 18}" text-anchor="middle"
+                  class="fill-slate-500 dark:fill-slate-400 font-mono text-xs ${isCurrent ? 'font-bold fill-amber-500' : ''}">i=${idx}</text>
+          </g>
+        `;
+      });
+
+      // Draw Best maxArea dashed outline if > 0
+      if (step.bestRect && step.bestRect.area > 0) {
+        const bx = padLeft + step.bestRect.left * slotW + barGap / 2;
+        const bw = (step.bestRect.right - step.bestRect.left) * slotW - barGap;
+        const bh = (step.bestRect.height / maxVal) * plotH;
+        const by = padTop + plotH - bh;
+
+        svgContent += `
+          <rect x="${bx - 2}" y="${by - 2}" width="${bw + 4}" height="${bh + 4}" rx="8"
+                fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6 4" />
+          <text x="${bx + bw / 2}" y="${Math.max(16, by - 8)}" text-anchor="middle"
+                class="fill-emerald-600 dark:fill-emerald-400 font-mono text-[11px] font-bold">
+            Best: ${step.bestRect.area}
+          </text>
+        `;
+      }
+
+      // Draw Candidate Evaluated Rectangle Overlay
+      if (step.evalRect && step.evalRect.area > 0) {
+        const ex = padLeft + step.evalRect.left * slotW + barGap / 2;
+        const ew = (step.evalRect.right - step.evalRect.left) * slotW - barGap;
+        const eh = (step.evalRect.height / maxVal) * plotH;
+        const ey = padTop + plotH - eh;
+
+        svgContent += `
+          <rect x="${ex}" y="${ey}" width="${ew}" height="${eh}" rx="6"
+                fill="rgba(244, 63, 94, 0.28)" stroke="#f43f5e" stroke-width="2" />
+          <rect x="${ex + ew / 2 - 42}" y="${ey + eh / 2 - 12}" width="84" height="24" rx="6"
+                fill="#e11d48" />
+          <text x="${ex + ew / 2}" y="${ey + eh / 2 + 4}" text-anchor="middle"
+                class="fill-white font-mono text-xs font-bold">
+            Area = ${step.evalRect.area}
+          </text>
+        `;
+      }
+
+      // Visualize `start` backward extension pointer when start < i
+      if (step.start !== null && step.i !== null && step.start < step.i && step.phase !== 'Cleanup Loop') {
+        const startX = padLeft + step.start * slotW + slotW / 2;
+        const currX = padLeft + step.i * slotW + slotW / 2;
+        const arrowY = padTop + plotH + 33;
+
+        svgContent += `
+          <line x1="${currX}" y1="${arrowY}" x2="${startX}" y2="${arrowY}"
+                stroke="#0ea5e9" stroke-width="2" stroke-dasharray="3 2" />
+          <circle cx="${startX}" cy="${arrowY}" r="3.5" fill="#0ea5e9" />
+          <text x="${(startX + currX) / 2}" y="${arrowY - 4}" text-anchor="middle"
+                class="fill-sky-500 font-mono text-[10px] font-bold">start=${step.start}</text>
+        `;
+      }
+
+      histogramSvg.innerHTML = svgContent;
+    }
+
+    // Render Monotonic Stack items
+    function renderStack(stackList) {
+      if (stackList.length === 0) {
+        stackContainer.innerHTML = `<div class="text-xs font-mono text-slate-400 text-center my-auto">stack = [] (empty)</div>`;
+        return;
+      }
+
+      stackContainer.innerHTML = stackList.map((item, idx) => {
+        const isTop = idx === stackList.length - 1;
+        return `
+          <div class="stack-item-enter flex items-center justify-between px-3 py-2 rounded-xl border font-mono text-xs ${
+            isTop
+              ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-700 dark:text-indigo-300 font-semibold shadow-sm'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+          }">
+            <span>(index: <b>${item.index}</b>, height: <b>${item.height}</b>)</span>
+            ${isTop ? '<span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-600 text-white">Top</span>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Master UI Update for current step
+    function renderCurrentStep() {
+      const step = steps[currentStepIndex];
+      if (!step) return;
+
+      renderCodePanel(step.line);
+      renderHistogram(step);
+      renderStack(step.stack);
+
+      // Update Variables
+      varI.textContent = step.i !== null ? step.i : '—';
+      varH.textContent = step.h !== null ? step.h : '—';
+      varStart.textContent = step.start !== null ? step.start : '—';
+      varMaxArea.textContent = step.maxArea;
+      varLen.textContent = heights.length;
+
+      // Update Badges & Explanation
+      phaseBadge.textContent = step.phase;
+      formulaBadge.textContent = step.formula;
+      stepExplanation.innerHTML = step.explanation;
+      stepCounter.textContent = `Step ${currentStepIndex + 1} / ${steps.length}`;
+
+      // Button disabled states
+      prevBtn.disabled = currentStepIndex === 0;
+      nextBtn.disabled = currentStepIndex === steps.length - 1;
+    }
+
+    // Parse user input and rebuild trace
+    function loadHeightsFromInput() {
+      stopAutoPlay();
+      errorBanner.classList.add('hidden');
+
+      const raw = heightsInput.value.trim();
+      if (!raw) {
+        showError('Please enter at least one non-negative integer (e.g., 5, 6, 2).');
+        return;
+      }
+
+      const tokens = raw.split(/[\s,]+/).filter(Boolean);
+      const parsed = tokens.map(Number);
+
+      if (parsed.some(n => Number.isNaN(n) || !Number.isInteger(n) || n < 0)) {
+        showError('Invalid input: please enter non-negative integers separated by commas or spaces.');
+        return;
+      }
+
+      if (parsed.length > 20) {
+        showError('Please enter 20 or fewer bars for optimal visual clarity.');
+        return;
+      }
+
+      heights = parsed;
+      steps = generateTrace(heights);
+      currentStepIndex = 0;
+      renderCurrentStep();
+    }
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.classList.remove('hidden');
+    }
+
+    // Playback Controls
+    function stopAutoPlay() {
+      if (playInterval) {
+        clearInterval(playInterval);
+        playInterval = null;
+      }
+      playIcon.classList.remove('hidden');
+      pauseIcon.classList.add('hidden');
+      playPauseText.textContent = 'Auto-Play';
+    }
+
+    function startAutoPlay() {
+      if (currentStepIndex >= steps.length - 1) {
+        currentStepIndex = 0;
+      }
+      playIcon.classList.add('hidden');
+      pauseIcon.classList.remove('hidden');
+      playPauseText.textContent = 'Pause';
+
+      const delay = 2200 - Number(speedSlider.value);
+      playInterval = setInterval(() => {
+        if (currentStepIndex < steps.length - 1) {
+          currentStepIndex++;
+          renderCurrentStep();
+        } else {
+          stopAutoPlay();
+        }
+      }, delay);
+    }
+
+    // Event Listeners
+    loadBtn.addEventListener('click', loadHeightsFromInput);
+    heightsInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadHeightsFromInput();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        heightsInput.value = btn.dataset.preset;
+        loadHeightsFromInput();
+      });
+    });
+
+    prevBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        renderCurrentStep();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      if (currentStepIndex < steps.length - 1) {
+        currentStepIndex++;
+        renderCurrentStep();
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      currentStepIndex = 0;
+      renderCurrentStep();
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (playInterval) {
+        stopAutoPlay();
+      } else {
+        startAutoPlay();
+      }
+    });
+
+    speedSlider.addEventListener('input', () => {
+      if (playInterval) {
+        stopAutoPlay();
+        startAutoPlay();
+      }
+    });
+
+    // Keyboard shortcuts (Left / Right arrows)
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === heightsInput) return;
+      if (e.key === 'ArrowRight') {
+        stopAutoPlay();
+        if (currentStepIndex < steps.length - 1) {
+          currentStepIndex++;
+          renderCurrentStep();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        stopAutoPlay();
+        if (currentStepIndex > 0) {
+          currentStepIndex--;
+          renderCurrentStep();
+        }
+      }
+    });
+
+    // Dark / Light Theme Toggle
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      renderCurrentStep();
+    });
+
+    // Download standalone HTML file
+    downloadBtn.addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'largest_rectangle_histogram.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Responsive SVG redraw on window resize
+    window.addEventListener('resize', () => {
+      if (steps.length > 0) renderHistogram(steps[currentStepIndex]);
+    });
+
+    // Initialize on load with [5, 6, 2]
+    window.addEventListener('DOMContentLoaded', () => {
+      steps = generateTrace(heights);
+      renderCurrentStep();
+    });
+  </script>
+
+</body></html>
